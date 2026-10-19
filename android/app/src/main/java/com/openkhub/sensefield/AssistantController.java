@@ -174,7 +174,7 @@ final class AssistantController implements AutoCloseable, AssistantGatewayClient
                                 + " speechFrames=" + speechFrames + " rms=" + rms + " peak=" + peak
                                 + " clippedSamples=" + clippedSamples + " inputDeviceType=" + inputDeviceType);
                     }
-                    @Override public void manualFinished(long token, String reason, boolean hadSpeech) {
+@Override public void manualFinished(long token, String reason, boolean hadSpeech) {
                         manualVoiceFinished(token, reason, hadSpeech);
                     }
                     @Override public void noiseFloor(double floor) { host.noiseFloor(floor); }
