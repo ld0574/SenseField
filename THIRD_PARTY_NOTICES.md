@@ -140,6 +140,7 @@ repository:
   upstream origin and checksum are recorded in the
   [recording guide](docs/demo/录制说明.md); model licensing is governed by
   its upstream distribution rather than this repository's license.
+
 ## Bundled fixed-prompt and guide speech (audio provenance limitation)
 
 The `.ogg` cue and guide audio bundled under
