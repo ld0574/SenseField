@@ -81,7 +81,7 @@ final class Match3Coach {
         return "右下";
     }
 
-    /** 用棋盘方位和操作方向报点，不要求玩家数行列。 */
+/** 用棋盘方位和操作方向报点，不要求玩家数行列。 */
     static String swapSpeechWithDirection(Match3Board.Swap s, int rows, int cols, Match3Position position) {
         String location = Match3HintGuide.direction(s, rows, cols) + "可以消除，";
         if (s.actionType == Match3Action.Type.ACTIVATE)
@@ -99,6 +99,14 @@ final class Match3Coach {
             return (cell.effect == Match3Position.Effect.NONE ? "" : "特效") + pieceName(cell.color);
         return "棋子";
     }
+
+    /** 带象限的可消除播报文案（含行号列号）。 */
+    static String swapSpeechWithQuadrant(Match3Board.Swap s, int rows, int cols) {
+        return quadrantOf(s.fromRow, s.fromCol, rows, cols) + "区域，"
+                + Match3Board.swapSpeech(s)
+                + "，第" + (s.fromRow + 1) + "行第" + (s.fromCol + 1) + "列";
+    }
+
 
     /* ---------- 任意子区域内容摘要（自由框选） ---------- */
 
