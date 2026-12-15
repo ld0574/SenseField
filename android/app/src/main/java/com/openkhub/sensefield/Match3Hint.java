@@ -2,7 +2,7 @@ package com.openkhub.sensefield;
 
 /** Immutable recommendation shared by speech, drawing and diagnostics. */
 final class Match3Hint {
-    static final String DIRECTION_GUIDANCE = "方向以整个棋盘为准。中心引导箭头指向推荐位置，亮黄框标出要操作的棋子；语音会说左上方、右侧等方位，再说左右交换、上下交换或点击，无需数格子。";
+    static final String DIRECTION_GUIDANCE = "方向以整个棋盘为准。中心引导箭头指向推荐位置，亮黄框标出要操作的棋子；语音会说左上方、右侧等方位，并说第几行第几列，可对照棋盘左侧的行号标尺定位。";
     final String sessionId;
     final long revision, frameAtMs;
     final BoardGeometry geometry;
@@ -28,8 +28,11 @@ final class Match3Hint {
         this.sessionId = sessionId; this.revision = revision; this.frameAtMs = frameAtMs;
         this.geometry = geometry; this.swap = swap;
         this.value=value;this.goalKey=goalKey;
+        // 行号标尺随实机播报：方位之后补「第X行第Y列」，玩家照左侧标尺即可定位。
+        String rowCol = "，第" + (swap.fromRow + 1) + "行第" + (swap.fromCol + 1) + "列";
         speech = Match3Coach.swapSpeechWithDirection(swap, geometry.rows, geometry.cols,
                 value == null ? null : value.result.before)
+                + rowCol
                 + (value!=null && !value.reason.isEmpty()?"，"+value.reason:"")+"。";
     }
 }
