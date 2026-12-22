@@ -27,6 +27,14 @@ const messages = {
   releaseSize: ['约 {size} 兆字节', 'About {size} MB'],
   releaseError: ['暂时无法读取版本信息，可前往发行页面下载。', 'Release information is temporarily unavailable. Download from the releases page.'],
   releaseNotes: ['本次更新', 'Release notes · Chinese'],
+  tunnelStart: ['开始 30 秒体验', 'Start 30-second experience'],
+  tunnelRestart: ['再体验一次', 'Run again'],
+  tunnelPhaseVision: ['上半场 · 仅 5° 视野（无提示）', 'Half 1 · 5° vision only (silent)'],
+  tunnelPhaseAssisted: ['下半场 · 相同 5° 视野 + 听野声音', 'Half 2 · Same 5° window + SenseField audio'],
+  tunnelPhaseDone: ['体验完成 · 对比结果', 'Completed · Compare results'],
+  tunnelStatusVision: ['仅靠 5° 视孔寻找来袭红点，点中或按对应方向键拦截。', 'Scan with only the 5° peephole and counter threats before they reach the center.'],
+  tunnelStatusAssisted: ['视孔大小完全不变！听立体声方位短音与语音，直接按对应方向拦截。', 'Same tiny 5° window! Listen to the stereo cue and counter the announced direction.'],
+  tunnelStatusDone: ['上下半场视孔完全相同。靠声音与触觉补全视野之外，操作始终属于玩家。', 'Identical 5° window in both halves — sound restores peripheral awareness while you stay in control.'],
 } as const;
 
 export type MessageKey = keyof typeof messages;

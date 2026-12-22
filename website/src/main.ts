@@ -5,6 +5,18 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { createVoiceDraft, type VoiceKind } from './feedback';
 import { initLanguage, getLanguage, t, directionCue, type DirectionKey, type MessageKey } from './i18n';
 import { loadRelease, RELEASE_PAGE, type Release } from './release';
+import {
+  TUNNEL_HEIGHT,
+  TUNNEL_WIDTH,
+  TOTAL_DURATION_MS,
+  createTunnelState,
+  respondAtPoint,
+  respondToSector,
+  sectorVector,
+  startTunnelSession,
+  stepTunnelState,
+  type TunnelSector,
+} from './tunnel';
 
 const icons = { ArrowRight, ArrowDown, ArrowUp, ArrowLeftRight, MoveUpRight, Pause, Play, Menu, X, ScanEye, VolumeX, Volume2, AudioLines, Speech, Vibrate, Headphones, Radio, Navigation, Mic, Smartphone, SlidersHorizontal, Hand, Download, Info, Circle, Diamond, Triangle, Flower2, Square, Copy, MessageCircle, ChevronDown, Languages, Plus };
 const renderIcons = () => createIcons({ icons, attrs: { 'aria-hidden': 'true' } });
@@ -212,6 +224,189 @@ document.querySelectorAll<HTMLButtonElement>('.direction-point').forEach((point)
 document.addEventListener('visibilitychange', () => { if (document.hidden) stopCue(); });
 const labVisibility = new IntersectionObserver(([entry]) => { if (!entry.isIntersecting) stopCue(); }, { threshold: 0 });
 labVisibility.observe(document.querySelector('#lab')!);
+
+// 30-second 5-degree tunnel vision interactive experience
+const tunnelCanvas = document.querySelector<HTMLCanvasElement>('#tunnel-canvas');
+const tunnelStartBtn = document.querySelector<HTMLButtonElement>('#tunnel-start');
+const tunnelStartLabel = document.querySelector<HTMLElement>('#tunnel-start-label');
+const tunnelStatus = document.querySelector<HTMLElement>('#tunnel-status');
+const tunnelPhaseBadge = document.querySelector<HTMLElement>('#tunnel-phase-badge');
+const tunnelTimer = document.querySelector<HTMLElement>('#tunnel-timer');
+const tunnelScoreVision = document.querySelector<HTMLElement>('#tunnel-score-vision');
+const tunnelScoreAssisted = document.querySelector<HTMLElement>('#tunnel-score-assisted');
+const tunnelConclusion = document.querySelector<HTMLElement>('#tunnel-conclusion');
+const tunnelState = createTunnelState();
+let tunnelRaf = 0;
+let tunnelLastFrame = 0;
+
+function playTunnelTone(sector: TunnelSector) {
+  try {
+    audio ??= new AudioContext();
+    void audio.resume();
+    const vec = sectorVector(sector);
+    const osc = audio.createOscillator();
+    const gain = audio.createGain();
+    const panner = audio.createStereoPanner();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(vec.freq, audio.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(vec.freq * 0.82, audio.currentTime + 0.22);
+    panner.pan.value = vec.pan;
+    gain.gain.setValueAtTime(0, audio.currentTime);
+    gain.gain.linearRampToValueAtTime(0.16, audio.currentTime + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.26);
+    osc.connect(gain).connect(panner).connect(audio.destination);
+    osc.start();
+    osc.stop(audio.currentTime + 0.28);
+    if ('speechSynthesis' in window) {
+      speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(directionCue(sector));
+      utterance.lang = getLanguage() === 'en' ? 'en-US' : 'zh-CN';
+      utterance.rate = 1.2;
+      utterance.volume = 0.7;
+      speechSynthesis.speak(utterance);
+    }
+  } catch { /* Visual edge cue remains active if audio is unavailable. */ }
+}
+
+function drawTunnelCanvas() {
+  if (!tunnelCanvas) return;
+  const ctx = tunnelCanvas.getContext('2d');
+  if (!ctx) return;
+  ctx.fillStyle = '#152a31';
+  ctx.fillRect(0, 0, TUNNEL_WIDTH, TUNNEL_HEIGHT);
+
+  // Subtle radar rings inside the battlefield
+  const cx = TUNNEL_WIDTH / 2;
+  const cy = TUNNEL_HEIGHT / 2;
+  ctx.strokeStyle = 'rgba(231, 242, 242, 0.14)';
+  ctx.lineWidth = 1;
+  for (const r of [60, 120, 170]) {
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  // Center player mark
+  ctx.fillStyle = '#236874';
+  ctx.beginPath();
+  ctx.arc(cx, cy, 14, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#fbf7f1';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Draw active threats
+  for (const threat of tunnelState.threats) {
+    ctx.fillStyle = '#e05344';
+    ctx.beginPath();
+    ctx.arc(threat.x, threat.y, 12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#ffd54f';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+
+  // Mask everything outside the narrow 5-degree circular peephole during active simulation
+  if (tunnelState.phase === 'vision_only' || tunnelState.phase === 'with_sensefield') {
+    ctx.save();
+    ctx.fillStyle = 'rgba(8, 17, 20, 0.96)';
+    ctx.beginPath();
+    ctx.rect(0, 0, TUNNEL_WIDTH, TUNNEL_HEIGHT);
+    ctx.arc(tunnelState.peepX, tunnelState.peepY, tunnelState.peepRadius, 0, Math.PI * 2, true);
+    ctx.fill('evenodd');
+    ctx.strokeStyle = 'rgba(240, 198, 178, 0.75)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(tunnelState.peepX, tunnelState.peepY, tunnelState.peepRadius, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    // During SenseField half, render an accessible edge direction indicator around the peephole
+    if (tunnelState.phase === 'with_sensefield' && tunnelState.lastCueSector) {
+      const vec = sectorVector(tunnelState.lastCueSector);
+      const ax = tunnelState.peepX + vec.dx * (tunnelState.peepRadius + 16);
+      const ay = tunnelState.peepY + vec.dy * (tunnelState.peepRadius + 16);
+      ctx.fillStyle = '#f0c6b2';
+      ctx.beginPath();
+      ctx.arc(ax, ay, 8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+}
+
+function syncTunnelHUD() {
+  if (!tunnelTimer || !tunnelScoreVision || !tunnelScoreAssisted || !tunnelPhaseBadge || !tunnelStatus || !tunnelConclusion) return;
+  const remainSec = Math.max(0, Math.ceil((TOTAL_DURATION_MS - tunnelState.elapsedMs) / 1000));
+  tunnelTimer.textContent = `00:${String(remainSec).padStart(2, '0')}`;
+  tunnelScoreVision.textContent = `${tunnelState.visionOnlyHits} / ${tunnelState.visionOnlyHits + tunnelState.visionOnlyMisses}`;
+  tunnelScoreAssisted.textContent = `${tunnelState.assistedHits} / ${tunnelState.assistedHits + tunnelState.assistedMisses}`;
+  if (tunnelState.phase === 'vision_only') {
+    tunnelPhaseBadge.textContent = t('tunnelPhaseVision');
+    tunnelStatus.textContent = t('tunnelStatusVision');
+    tunnelConclusion.hidden = true;
+  } else if (tunnelState.phase === 'with_sensefield') {
+    tunnelPhaseBadge.textContent = t('tunnelPhaseAssisted');
+    tunnelStatus.textContent = t('tunnelStatusAssisted');
+    tunnelConclusion.hidden = true;
+  } else if (tunnelState.phase === 'finished') {
+    tunnelPhaseBadge.textContent = t('tunnelPhaseDone');
+    tunnelStatus.textContent = t('tunnelStatusDone');
+    tunnelConclusion.hidden = false;
+    if (tunnelStartLabel) tunnelStartLabel.textContent = t('tunnelRestart');
+  }
+}
+
+function runTunnelLoop(now: number) {
+  if (tunnelState.phase !== 'vision_only' && tunnelState.phase !== 'with_sensefield') {
+    tunnelRaf = 0;
+    drawTunnelCanvas();
+    syncTunnelHUD();
+    return;
+  }
+  const dt = tunnelLastFrame ? now - tunnelLastFrame : 16;
+  tunnelLastFrame = now;
+  const events = stepTunnelState(tunnelState, dt);
+  if (events.cueSector) playTunnelTone(events.cueSector);
+  drawTunnelCanvas();
+  syncTunnelHUD();
+  tunnelRaf = requestAnimationFrame(runTunnelLoop);
+}
+
+if (tunnelStartBtn && tunnelCanvas) {
+  drawTunnelCanvas();
+  tunnelStartBtn.addEventListener('click', () => {
+    gameplayVideo.pause();
+    stopCue();
+    startTunnelSession(tunnelState);
+    tunnelLastFrame = 0;
+    if (tunnelStartLabel) tunnelStartLabel.textContent = t('tunnelRestart');
+    syncTunnelHUD();
+    if (!tunnelRaf) tunnelRaf = requestAnimationFrame(runTunnelLoop);
+  });
+  tunnelCanvas.addEventListener('pointermove', (ev) => {
+    const rect = tunnelCanvas.getBoundingClientRect();
+    tunnelState.peepX = ((ev.clientX - rect.left) / rect.width) * TUNNEL_WIDTH;
+    tunnelState.peepY = ((ev.clientY - rect.top) / rect.height) * TUNNEL_HEIGHT;
+    if (!tunnelRaf) drawTunnelCanvas();
+  });
+  tunnelCanvas.addEventListener('pointerdown', (ev) => {
+    const rect = tunnelCanvas.getBoundingClientRect();
+    const x = ((ev.clientX - rect.left) / rect.width) * TUNNEL_WIDTH;
+    const y = ((ev.clientY - rect.top) / rect.height) * TUNNEL_HEIGHT;
+    tunnelState.peepX = x;
+    tunnelState.peepY = y;
+    respondAtPoint(tunnelState, x, y);
+    drawTunnelCanvas();
+    syncTunnelHUD();
+  });
+  document.querySelectorAll<HTMLButtonElement>('.tunnel-dir').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const sector = btn.dataset.sector as TunnelSector;
+      respondToSector(tunnelState, sector);
+      drawTunnelCanvas();
+      syncTunnelHUD();
+    });
+  });
+}
 
 // Prefer native scroll physics; animations accompany, never hijack, scrolling.
 gsap.registerPlugin(ScrollTrigger);

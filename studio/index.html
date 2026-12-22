@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>听野 Web 零代码工坊 · 15 分钟为亲友翻译一款游戏</title>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <strong>听野 · Web 零代码训练工坊</strong>
+        <span>浏览器本地编译 · 原始截图不上传服务器 · 只读不写</span>
+      </div>
+      <div class="badge-pill">v1.0 MVP · 纯静态零算力账单</div>
+    </header>
+
+    <main class="studio-layout">
+      <section class="card" aria-labelledby="step1-title">
+        <h2 id="step1-title">第一步：选择游戏与 CV 感知模板</h2>
+        <p class="hint">可从主流手游 Top 10 模板一键预填，也可填写任意安卓游戏。</p>
+        <div id="preset-list" class="preset-grid"></div>
+
+        <div class="form-grid">
+          <label>游戏名称<input id="game-name" value="欢乐斗地主" maxlength="64" /></label>
+          <label>能力包名称<input id="pack-name" value="欢乐斗地主 · 轮次与倒计时" maxlength="64" /></label>
+          <label>能力包 ID（小写字母与连字符）<input id="pack-id" value="doudizhu-turn-ocr" maxlength="64" /></label>
+          <label>Android 包名<input id="package-name" value="com.qqgame.hlddz" maxlength="128" /></label>
+          <label>作者署名<input id="author-name" value="听野社区共创者" maxlength="64" /></label>
+          <label>
+            屏幕方向
+            <select id="orientation">
+              <option value="landscape" selected>横屏（landscape）</option>
+              <option value="portrait">竖屏（portrait）</option>
+              <option value="any">自适应（any）</option>
+            </select>
+          </label>
+        </div>
+        <label class="full-width">能力简介（面向低视力玩家）<textarea id="pack-summary" rows="2">监测出牌与叫地主按钮状态，并在倒计时剩余五秒内语音和震动提醒。</textarea></label>
+
+        <fieldset class="primitives-box">
+          <legend>启用的通用 CV 感知原语（可组合）</legend>
+          <label class="check"><input type="checkbox" id="prim-state" checked /> 固定 ROI 状态／图标监测（浏览器本地秒级编译，零 GPU）</label>
+          <label class="check"><input type="checkbox" id="prim-ocr" checked /> 局部文字／数字朗读 OCR（端侧离线低频采样）</label>
+          <label class="check"><input type="checkbox" id="prim-yolox" /> 区域目标检测与八方位追踪（导出 YOLOX-ncnn 免费 GPU 配方）</label>
+          <label class="check"><input type="checkbox" id="use-overlay" checked /> 启用非触控高对比度亮框高亮（悬浮窗权限，可选）</label>
+        </fieldset>
+      </section>
+
+      <section class="card" aria-labelledby="step2-title">
+        <h2 id="step2-title">第二步：导入游戏截图并拖框提取特征（全程在你的浏览器本地完成）</h2>
+        <p class="hint">选择 1 张或多张手机游戏截图，在画面上按住鼠标拖动框选按钮、状态区或小地图。图片绝不上传服务器。</p>
+        <div class="toolbar">
+          <label class="btn btn-secondary">
+            选择本地游戏截图（PNG / JPG）
+            <input id="screenshot-input" type="file" accept="image/png,image/jpeg,image/webp" hidden />
+          </label>
+          <button id="demo-canvas-btn" class="btn btn-secondary" type="button">载入合成示意画面（免截图试用）</button>
+          <span id="roi-readout" class="mono">当前框选 ROI：未框选</span>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="roi-canvas" width="960" height="540"></canvas>
+        </div>
+
+        <div class="capture-actions">
+          <input id="state-label" placeholder="状态标签（例如 my_turn）" value="my_turn" />
+          <input id="state-speech" placeholder="触发播报中文（例如 轮到你出牌）" value="轮到你出牌" />
+          <button id="add-state-btn" class="btn btn-primary" type="button">提取 8×8 状态描述子</button>
+          <button id="add-ocr-btn" class="btn btn-secondary" type="button">添加为 OCR 朗读区</button>
+          <button id="set-detector-roi-btn" class="btn btn-secondary" type="button">设为 YOLOX 检测区</button>
+        </div>
+
+        <div id="compiled-items" class="compiled-list" aria-live="polite"></div>
+      </section>
+
+      <section class="card" aria-labelledby="step3-title">
+        <h2 id="step3-title">第三步：纯沙盒 Lua 规则检查与导出 `.sfpack`</h2>
+        <p class="hint">零代码用户可直接点「按当前模板生成默认规则」；开发者可自定义轻量状态机逻辑（严格禁止 io/os/网络与代打措辞）。</p>
+        <div class="toolbar">
+          <button id="gen-lua-btn" class="btn btn-secondary" type="button">生成默认 Lua 规则</button>
+          <button id="audit-lua-btn" class="btn btn-secondary" type="button">立即运行静态安全检查</button>
+        </div>
+        <textarea id="lua-editor" class="code-editor" rows="12" spellcheck="false"></textarea>
+        <div id="audit-output" class="status-box" role="status" aria-live="polite">等待校验…</div>
+
+        <div class="export-bar">
+          <button id="export-sfpack-btn" class="btn btn-primary" type="button">浏览器本地编译并下载 .sfpack（扫码/文件导入手机自测）</button>
+          <button id="export-notebook-btn" class="btn btn-secondary" type="button">导出 YOLOX 免费 GPU 训练笔记本（魔搭 / Colab）</button>
+        </div>
+        <div id="export-output" class="status-box" role="status" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

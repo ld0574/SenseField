@@ -279,6 +279,26 @@ svg { display: block; flex-shrink: 0; width: 22px; height: 22px; stroke-width: 1
 .principles h3 { font-size: 20px; font-weight: 500; margin-bottom: 12px; }
 .principles p { font-size: 16px; line-height: 1.9; color: var(--muted); }
 
+.tunnel { padding-top: 80px; padding-bottom: 80px; border-bottom: 1px solid var(--line); }
+.tunnel-grid { display: grid; grid-template-columns: .92fr 1.08fr; gap: 6%; align-items: start; margin-top: 40px; }
+.tunnel-copy h2 { font-size: clamp(34px, 3.6vw, 52px); font-weight: 500; line-height: 1.35; letter-spacing: -.05em; }
+.tunnel-copy p { font-size: 17px; line-height: 1.9; color: var(--muted); margin-top: 18px; }
+.tunnel-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; margin-top: 24px; }
+.tunnel-status { color: var(--primary); font-weight: 500; }
+.tunnel-scoreboard { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 22px; }
+.tunnel-scoreboard > div { background: var(--soft); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+.tunnel-scoreboard strong { display: block; font-size: 26px; color: var(--primary); margin-top: 4px; }
+.tunnel-stage-card { background: var(--surface, #fff); border: 1px solid var(--line); border-radius: 18px; padding: 18px; }
+.tunnel-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 13px; color: var(--primary); }
+#tunnel-canvas { display: block; width: 100%; height: auto; border-radius: 12px; background: #152a31; touch-action: none; cursor: crosshair; }
+.tunnel-pad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+.tunnel-dir { padding: 10px 8px; border: 1px solid var(--outline); border-radius: 10px; background: var(--page); color: var(--ink); font-size: 15px; font-weight: 500; cursor: pointer; }
+.tunnel-dir:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
+.tunnel-conclusion { margin-top: 16px; padding: 16px; border-radius: 12px; background: var(--peach); color: var(--ink); }
+.tunnel-conclusion p { font-size: 16px; font-weight: 600; line-height: 1.7; margin: 0; }
+.tunnel-conclusion-links { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 10px; }
+@media (max-width: 960px) { .tunnel-grid { grid-template-columns: 1fr; gap: 28px; } }
+
 .download { background: var(--peach); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .download-inner { padding-top: 54px; padding-bottom: 36px; }
 .download .section-label { color: var(--ink); }

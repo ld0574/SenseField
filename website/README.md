@@ -25,7 +25,7 @@ npm run preview
 
 ## 自动部署
 
-`.github/workflows/website.yml` 在 `main` 的官网文件更新后构建并部署 GitHub Pages；Pull Request 只检查与构建，不部署。GitHub 仓库 Pages 的 Source 应为 **GitHub Actions**。也可在 Actions 手动运行 **SenseField website**。发布 APK 或修改版本清单不需要重新构建、提交或部署官网。
+`.github/workflows/website.yml` 在 `main` 的 `website/` 或 `studio/` 更新后统一检验、构建官网与零代码 Web 工坊（输出至 `website/dist/studio/`）并部署 GitHub Pages；Pull Request 只检查与构建，不部署。GitHub 仓库 Pages 的 Source 应为 **GitHub Actions**。也可在 Actions 手动运行 **SenseField website**。发布 APK 或修改版本清单不需要重新构建、提交或部署官网。
 
 项目子路径在 `vite.config.ts` 中固定为 `/SenseField/`。更改仓库名或绑定独立域名时，应同步修改此路径与 `index.html` 中的 canonical、Open Graph、结构化数据及 `public/sitemap.xml`。
 
@@ -46,6 +46,7 @@ npm run preview
 - 消消乐文案按团队反馈更新为已测通 120 关，仅在该功能介绍处出现一次；网页和当前 Android 界面不再使用体验版标记。历史版本记录保留原有说明，智能助手仍为可选实验功能。
 - 用户心声支持使用体验、游戏适配和新想法。表单仅整理反馈，用户在 GitHub Issues 检查并发布，需要 GitHub 登录；也可复制整理后的内容。没有伪造用户评价，没有自动提交或隐形上传。无 JavaScript 时仍可将游戏名与正文带到 GitHub。
 - 每次进入页面默认自动播放动效，不依据系统减少动态效果设置切换为静态；手动暂停仅作用于当前页面，不会在下次进入时自动恢复。仍支持键盘导航与静态内容阅读；页面不采集用户资料，不使用分析追踪。
+- 官网包含 30 秒 5° 管状视野对照体验（`#tunnel`，前 15 秒纯视野洞 vs 后 15 秒方位声音辅助）与独立双语媒体／国际无障碍资料页 `impact.html`（直连 `/studio/` 零代码 Web 工坊与 GitHub 开源仓库）。
 - 若关闭 JavaScript，主要介绍、FAQ、文档与下载仍可访问。
 
 素材来源、图片提示词和许可见 [ASSETS.md](ASSETS.md)。安卓手游照片由 `gpt-image-2.5` 生成；素材记录保留生成信息，功能插图均为概念示意。

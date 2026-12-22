@@ -3,10 +3,10 @@ name: SenseField website
 on:
   push:
     branches: [main]
-    paths: ['website/**', '.github/workflows/website.yml']
+    paths: ['website/**', 'studio/**', '.github/workflows/website.yml']
   pull_request:
     branches: [main]
-    paths: ['website/**', '.github/workflows/website.yml']
+    paths: ['website/**', 'studio/**', '.github/workflows/website.yml']
   workflow_dispatch:
 
 permissions:
@@ -22,24 +22,40 @@ jobs:
     permissions:
       contents: read
       pages: read
-    defaults:
-      run:
-        working-directory: website
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: npm
-          cache-dependency-path: website/package-lock.json
-      - name: Install locked dependencies
+          cache-dependency-path: |
+            website/package-lock.json
+            studio/package-lock.json
+      - name: Install website locked dependencies
+        working-directory: website
         run: npm ci
       - name: Check website content
+        working-directory: website
         run: npm run verify
-      - name: Check feedback and dynamic release handling
+      - name: Check website tests
+        working-directory: website
         run: npm test
-      - name: Typecheck and build
+      - name: Typecheck and build website
+        working-directory: website
         run: npm run build
+      - name: Install Web Studio locked dependencies
+        working-directory: studio
+        run: npm ci
+      - name: Check Web Studio tests
+        working-directory: studio
+        run: npm test
+      - name: Typecheck and build Web Studio
+        working-directory: studio
+        run: npm run build
+      - name: Bundle Web Studio into GitHub Pages output
+        run: |
+          rm -rf website/dist/studio
+          cp -R studio/dist website/dist/studio
       - name: Configure GitHub Pages
         if: github.event_name != 'pull_request'
         uses: actions/configure-pages@v5

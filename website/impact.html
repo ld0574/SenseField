@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#FBF7F1" />
+    <title>听野 SenseField · 媒体、演讲与国际无障碍影响资料包 / Impact Kit</title>
+    <style>
+      :root { --page:#fbf7f1; --surface:#ffffff; --ink:#193139; --muted:#546b72; --primary:#236874; --soft:#e7f2f2; --peach:#f0c6b2; --line:rgba(25,49,57,.14); }
+      * { box-sizing: border-box; }
+      body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif; background: var(--page); color: var(--ink); line-height: 1.75; }
+      .wrap { max-width: 960px; margin: 0 auto; padding: 32px 24px 72px; }
+      header { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
+      .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--ink); font-weight: 700; font-size: 20px; }
+      .brand img { width: 42px; height: 42px; }
+      .nav-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+      .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 999px; text-decoration: none; font-weight: 600; font-size: 15px; border: 1px solid var(--primary); cursor: pointer; }
+      .btn-primary { background: var(--primary); color: #fff; }
+      .btn-soft { background: var(--soft); color: var(--ink); }
+      .hero { padding: 44px 0 32px; }
+      .kicker { color: var(--primary); font-weight: 600; font-size: 15px; margin: 0 0 10px; }
+      h1 { font-size: clamp(32px, 4.4vw, 48px); line-height: 1.25; margin: 0 0 16px; }
+      .lead { font-size: 19px; color: var(--muted); max-width: 760px; margin: 0 0 24px; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; margin: 28px 0; }
+      .card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 22px; }
+      .card.accent { background: var(--soft); }
+      .card h2, .card h3 { margin: 0 0 10px; font-size: 20px; }
+      .card p { margin: 0 0 10px; color: var(--muted); font-size: 15px; }
+      .quote { background: var(--peach); border-radius: 18px; padding: 24px 28px; margin: 28px 0; font-size: 20px; font-weight: 600; }
+      ul { margin: 8px 0 0; padding-left: 20px; color: var(--muted); }
+      li { margin-bottom: 6px; }
+      footer { margin-top: 44px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+      .lang-en [data-lang="zh"] { display: none; }
+      .lang-zh [data-lang="en"] { display: none; }
+    </style>
+  </head>
+  <body class="lang-zh">
+    <div class="wrap">
+      <header>
+        <a class="brand" href="./index.html">
+          <img src="/images/brand-mark.png" alt="SenseField" />
+          <span data-lang="zh">听野 · 影响与媒体资料包</span>
+          <span data-lang="en">SenseField · Impact &amp; Press Kit</span>
+        </a>
+        <div class="nav-actions">
+          <button id="toggle-lang" class="btn btn-soft" type="button">English / 中文</button>
+          <a class="btn btn-primary" href="./index.html#tunnel">
+            <span data-lang="zh">30 秒 5° 视野体验</span>
+            <span data-lang="en">30s 5° Vision Lab</span>
+          </a>
+          <a class="btn btn-soft" href="./index.html">
+            <span data-lang="zh">返回官网</span>
+            <span data-lang="en">Home</span>
+          </a>
+        </div>
+      </header>
+
+      <section class="hero">
+        <p class="kicker" data-lang="zh">UN CRPD 第 30 条 · 文化与娱乐的平等参与权</p>
+        <p class="kicker" data-lang="en">UN CRPD Article 30 · Equal Participation in Recreation &amp; Play</p>
+        <h1 data-lang="zh">把视野之外的战局交给耳朵和手，让普通人 15 分钟为低视力亲友翻译一款游戏。</h1>
+        <h1 data-lang="en">Translating games beyond sight into sound and touch — and letting anyone build an accessible game pack in 15 minutes.</h1>
+        <p class="lead" data-lang="zh">听野（SenseField）是一款面向视野狭窄与低视力玩家的免费开源 Android 游戏无障碍平台。我们不把视障玩家隔离在特制小游戏里，而是将主流游戏画面中的可见信息，实时转为声音、语音、触觉与非触控视觉高亮。</p>
+        <p class="lead" data-lang="en">SenseField is a free, open-source Android accessibility platform for players with tunnel vision and low vision. Instead of isolating players in blind-only apps, it translates visible on-screen cues from mainstream games into spatial audio, speech, haptics, and non-touchable visual highlights.</p>
+        <div class="nav-actions">
+          <a class="btn btn-primary" href="./index.html#tunnel">
+            <span data-lang="zh">亲自体验 5° 管状视野（30 秒）</span>
+            <span data-lang="en">Try the 30-Second 5° Tunnel Vision Simulator</span>
+          </a>
+          <a class="btn btn-soft" href="./studio/">
+            <span data-lang="zh">打开零代码 Web 工坊</span>
+            <span data-lang="en">Open Zero-Code Web Studio</span>
+          </a>
+          <a class="btn btn-soft" href="./index.html#demo">
+            <span data-lang="zh">观看 3 分钟实机演示</span>
+            <span data-lang="en">Watch 3-Minute Real Gameplay Demo</span>
+          </a>
+          <a class="btn btn-soft" href="https://github.com/ld0574/SenseField" target="_blank" rel="noopener noreferrer">GitHub (Apache-2.0)</a>
+        </div>
+      </section>
+
+      <div class="quote">
+        <span data-lang="zh">“补信息，不添乱；做队友，不做代打。” —— 残障玩家不需要被替打赢，他们要的是看清信息后，靠自己操作赢下来的尊严。</span>
+        <span data-lang="en">“More information, less distraction. A teammate, not an autopilot.” — Players with low vision do not ask for software to play for them; they ask for equal access to visible cues so every move stays theirs.</span>
+      </div>
+
+      <section class="grid">
+        <article class="card">
+          <h2 data-lang="zh">端侧优先 · 零越界红线</h2>
+          <h2 data-lang="en">On-Device First · Read-Only Integrity</h2>
+          <ul data-lang="zh">
+            <li>仅通过玩家每次授权的 Android MediaProjection 读取可见画面。</li>
+            <li>不读取游戏内存、不注入代码、不模拟任何触控点击，全仓由只读自动化守卫检验。</li>
+            <li>核心识别与预警完全离线运行，玩家端永久免登录、免费使用。</li>
+          </ul>
+          <ul data-lang="en">
+            <li>Reads only user-authorized visible frames via Android MediaProjection.</li>
+            <li>Zero memory access, zero injection, zero simulated touch — enforced by automated source guards.</li>
+            <li>Core perception runs offline on-device; free with zero login required for players.</li>
+          </ul>
+        </article>
+
+        <article class="card accent">
+          <h2 data-lang="zh">从单款工具到全民共建平台</h2>
+          <h2 data-lang="en">From Single-Game Tool to Community Platform</h2>
+          <ul data-lang="zh">
+            <li>已落地《王者荣耀》端侧小地图感知与《开心消消乐》120 关棋盘引导，并发布可复用智能体 Skill。</li>
+            <li>1.0.0 升级为「零代码 Web 工坊 + 能力商店」平台架构：浏览器本地编译轻量 CV 模板 + 纯沙盒 Lua 5.4.7 规则层，让家属与志愿者零服务器 GPU 账单适配更多主流游戏。</li>
+            <li>三级信任分层（本地自测直装 → 自动门禁与人工快审社区测试 → 官方真机认证）。</li>
+          </ul>
+          <ul data-lang="en">
+            <li>Shipped on-device minimap radar for Honor of Kings, 120-level tested board guidance for Anipop, and a reusable AI Skill.</li>
+            <li>Version 1.0.0 launches the zero-code Web Training Studio + Capability Store architecture backed by browser-local CV descriptors and a pure sandboxed Lua 5.4.7 runtime.</li>
+            <li>Three-tier trust model: local self-test sideload, automated-gate community beta, and device-verified official packs.</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <h2 data-lang="zh">合作、演讲与公益支持</h2>
+          <h2 data-lang="en">Talks, Media &amp; Nonprofit Support</h2>
+          <p data-lang="zh">欢迎 TEDx 策展人、纪录片与媒体编辑、国际无障碍组织（Zero Project / ITU AI for Good）、企业科技向善／算力公益基金及开源志愿者联系合作。</p>
+          <p data-lang="en">Open to TEDx speaker invitations, media features, global accessibility fellowships (Zero Project, ITU AI for Good), CSR compute grants, and open-source contributors.</p>
+          <p>
+            <a class="btn btn-soft" href="https://github.com/ld0574/SenseField/issues/new" target="_blank" rel="noopener noreferrer">
+              <span data-lang="zh">通过 GitHub 联系团队</span>
+              <span data-lang="en">Contact via GitHub</span>
+            </a>
+          </p>
+        </article>
+      </section>
+
+      <footer>
+        <span>SenseField · 2026 Rare · Boundless Hackathon Top 10 &amp; People's Choice Award</span>
+        <span>Independent open-source project (Apache-2.0) · Not affiliated with game publishers.</span>
+      </footer>
+    </div>
+
+    <script>
+      const body = document.body;
+      const params = new URLSearchParams(location.search);
+      if (params.get('lang') === 'en') {
+        body.className = 'lang-en';
+        document.documentElement.lang = 'en';
+      }
+      document.getElementById('toggle-lang').addEventListener('click', () => {
+        const nextEn = body.className === 'lang-zh';
+        body.className = nextEn ? 'lang-en' : 'lang-zh';
+        document.documentElement.lang = nextEn ? 'en' : 'zh-CN';
+      });
+    </script>
+  </body>
+</html>
