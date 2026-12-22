@@ -26,6 +26,7 @@ from .builder import (
     extract_roi_descriptor_rgba,
 )
 from .templates import STARTER_TEMPLATES, build_starter_pack
+from .replay import ReplayFrameResult, replay_sfpack_on_images
 
 __all__ = [
     "SFPACK_SCHEMA_VERSION",
@@ -49,4 +50,6 @@ __all__ = [
     "export_yolox_training_recipe",
     "STARTER_TEMPLATES",
     "build_starter_pack",
+    "ReplayFrameResult",
+    "replay_sfpack_on_images",
 ]

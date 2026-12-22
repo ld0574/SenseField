@@ -12,6 +12,7 @@ from . import (
     build_sfpack_zip,
     build_starter_pack,
     export_yolox_training_recipe,
+    replay_sfpack_on_images,
     stress_test_lua_native,
     verify_sfpack_archive,
     verify_sfpack_directory,
@@ -42,6 +43,12 @@ def main(argv: list[str] | None = None) -> int:
     p_rec.add_argument("--classes", required=True, help="Comma-separated class names")
     p_rec.add_argument("--roi", default="0.02,0.0,0.20,0.38", help="Normalized x,y,w,h")
     p_rec.add_argument("--output-dir", type=Path, required=True)
+
+    p_rep = sub.add_parser("replay", help="Replay a .sfpack through the native C++17 runtime on images")
+    p_rep.add_argument("pack", type=Path)
+    p_rep.add_argument("images", type=Path, nargs="+")
+    p_rep.add_argument("--repeat", type=int, default=2, help="Frames per image (for confirm_frames)")
+    p_rep.add_argument("--interval-ms", type=int, default=1000)
 
     args = parser.parse_args(argv)
 
@@ -105,6 +112,26 @@ def main(argv: list[str] | None = None) -> int:
             pack_id=args.pack_id, game_name=args.game_name, classes=classes, roi=roi, output_dir=args.output_dir
         )
         print(json.dumps({"recipe": str(r_path), "notebook": str(nb_path)}, ensure_ascii=False))
+        return 0
+
+    if args.command == "replay":
+        frames = replay_sfpack_on_images(
+            args.pack,
+            args.images,
+            frame_interval_ms=args.interval_ms,
+            repeat_each=args.repeat,
+        )
+        print(json.dumps([
+            {
+                "frame": f.frame_index,
+                "source": f.source,
+                "timestamp_ms": f.timestamp_ms,
+                "states": f.states,
+                "ocr": f.ocr,
+                "intents": f.intents,
+            }
+            for f in frames
+        ], ensure_ascii=False, indent=2))
         return 0
 
     return 2

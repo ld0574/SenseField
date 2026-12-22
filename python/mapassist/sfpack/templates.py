@@ -144,26 +144,71 @@ end
 """
 
 JCC_RULES_LUA = """\
--- 金铲铲之战：回合倒计时与金币利息播报（ROI OCR + 状态监测）
+-- 金铲铲之战（16:9 校准版）：备战商店状态 + 阶段/倒计时/金币利息离线 OCR 播报
 function on_frame(obs, state)
     local out = {}
+    for _, s in ipairs(obs.states) do
+        if s.watcher_id == "shop_ready" and s.triggered and s.label == "prep_phase" then
+            out[#out + 1] = {
+                kind = "state",
+                text = "进入备战阶段，商店已展开",
+                direction = 0,
+                haptic = 1,
+                tone = 1,
+                priority = 72,
+                cooldown_ms = 4000,
+                ttl_ms = 3500,
+                highlight = { x = 0.140, y = 0.805, w = 0.725, h = 0.185, label = "商店卡牌区" }
+            }
+        end
+    end
     for _, o in ipairs(obs.ocr) do
-        if o.watcher_id == "gold_counter" and o.triggered then
-            local gold = tonumber(string.match(o.text or "", "%d+"))
-            if gold and gold >= 50 and (state.last_interest_announced or 0) < 50 then
-                out[#out + 1] = {
-                    kind = "ocr",
-                    text = "金币已满五十，吃满利息",
-                    direction = 0,
-                    haptic = 1,
-                    tone = 1,
-                    priority = 65,
-                    cooldown_ms = 5000,
-                    ttl_ms = 3000
-                }
+        if o.watcher_id == "stage_counter" and o.triggered then
+            local a, b = string.match(o.text or "", "(%d+)%-(%d+)")
+            if a and b then
+                local stage_str = a .. "-" .. b
+                if state.last_stage ~= stage_str then
+                    state.last_stage = stage_str
+                    out[#out + 1] = {
+                        kind = "ocr",
+                        text = "当前阶段" .. stage_str,
+                        direction = 0,
+                        haptic = 1,
+                        tone = 1,
+                        priority = 68,
+                        cooldown_ms = 4000,
+                        ttl_ms = 3000
+                    }
+                end
             end
-            if gold then
+        elseif o.watcher_id == "gold_counter" and o.triggered then
+            local gold = tonumber(string.match(o.text or "", "%d+"))
+            if gold and gold >= 0 and gold <= 200 then
+                if gold >= 50 and (state.last_interest_announced or 0) < 50 then
+                    out[#out + 1] = {
+                        kind = "ocr",
+                        text = "金币已满五十，吃满利息",
+                        direction = 0,
+                        haptic = 1,
+                        tone = 1,
+                        priority = 70,
+                        cooldown_ms = 5000,
+                        ttl_ms = 3000
+                    }
+                elseif state.last_gold ~= gold and gold > 0 then
+                    out[#out + 1] = {
+                        kind = "ocr",
+                        text = "当前金币" .. tostring(gold),
+                        direction = 0,
+                        haptic = 0,
+                        tone = 1,
+                        priority = 55,
+                        cooldown_ms = 3000,
+                        ttl_ms = 2500
+                    }
+                end
                 state.last_interest_announced = gold
+                state.last_gold = gold
             end
         elseif o.watcher_id == "round_timer" and o.triggered then
             local sec = tonumber(string.match(o.text or "", "%d+"))
@@ -175,25 +220,22 @@ function on_frame(obs, state)
                     haptic = 2,
                     tone = 2,
                     priority = 88,
-                    cooldown_ms = 2000,
+                    cooldown_ms = 1800,
                     ttl_ms = 2000
                 }
+            elseif sec and sec >= 6 and sec <= 35 and state.last_round_start_stage ~= (state.last_stage or "init") then
+                state.last_round_start_stage = state.last_stage or "init"
+                out[#out + 1] = {
+                    kind = "ocr",
+                    text = "本回合倒计时" .. tostring(sec) .. "秒",
+                    direction = 0,
+                    haptic = 0,
+                    tone = 1,
+                    priority = 60,
+                    cooldown_ms = 3000,
+                    ttl_ms = 2500
+                }
             end
-        end
-    end
-    for _, s in ipairs(obs.states) do
-        if s.watcher_id == "shop_ready" and s.triggered and s.label == "prep_phase" then
-            out[#out + 1] = {
-                kind = "state",
-                text = "进入备战阶段",
-                direction = 0,
-                haptic = 1,
-                tone = 1,
-                priority = 70,
-                cooldown_ms = 4000,
-                ttl_ms = 3000,
-                highlight = { x = 0.14, y = 0.78, w = 0.72, h = 0.20, label = "商店卡牌区" }
-            }
         end
     end
     return out
@@ -358,37 +400,79 @@ STARTER_TEMPLATES: dict[str, dict[str, Any]] = {
         "pipeline": {
             "schema_version": SFPACK_SCHEMA_VERSION,
             "rois": {
-                "shop_ready": [0.14, 0.78, 0.72, 0.20],
-                "gold_counter": [0.46, 0.72, 0.08, 0.07],
-                "round_timer": [0.58, 0.02, 0.08, 0.07],
+                "shop_ready": [0.145, 0.900, 0.098, 0.084],
+                "stage_counter": [0.340, 0.008, 0.055, 0.038],
+                "round_timer": [0.605, 0.008, 0.068, 0.040],
+                "gold_counter": [0.490, 0.778, 0.048, 0.042],
             },
             "detectors": [],
             "state_watchers": [
                 {
                     "id": "shop_ready",
                     "roi": "shop_ready",
+                    "max_dhash_distance": 14,
+                    "max_luma_mae": 0.14,
+                    "max_chroma_mae": 0.08,
                     "confirm_frames": 2,
                     "cooldown_ms": 4000,
                     "trigger_mode": "on_enter",
-                    "templates": [],
+                    "templates": [
+                        {
+                            "state_id": 1,
+                            "label": "prep_phase",
+                            "speech": "进入备战阶段，商店已展开",
+                            "dhash": "e1b979b92e596e92",
+                            "active_mask": "0000000000000000",
+                            "luma": [
+                                185, 184, 183, 181, 180, 180, 180, 183,
+                                108, 99, 104, 112, 98, 131, 153, 135,
+                                100, 238, 103, 108, 91, 110, 255, 201,
+                                106, 71, 101, 105, 120, 111, 121, 168,
+                                97, 101, 101, 103, 109, 125, 128, 153,
+                                102, 80, 101, 101, 105, 112, 223, 142,
+                                103, 102, 101, 101, 103, 178, 117, 128,
+                                105, 106, 106, 106, 106, 109, 119, 120,
+                            ],
+                            "chroma": [
+                                118, 127, 117, 130, 107, 133, 105, 135,
+                                117, 132, 120, 128, 117, 130, 103, 133,
+                                96, 138, 120, 127, 103, 135, 92, 140,
+                                120, 128, 120, 127, 119, 128, 113, 132,
+                            ],
+                        }
+                    ],
                 }
             ],
             "ocr_watchers": [
                 {
-                    "id": "gold_counter",
-                    "roi": "gold_counter",
+                    "id": "stage_counter",
+                    "roi": "stage_counter",
+                    "mode": "bright_hud",
+                    "allow_dash": True,
                     "min_interval_ms": 1000,
                     "confirm_frames": 2,
                     "cooldown_ms": 4000,
-                    "speech_template": "当前金币{text}",
+                    "speech_template": "当前阶段{text}",
                 },
                 {
                     "id": "round_timer",
                     "roi": "round_timer",
+                    "mode": "bright_hud",
+                    "allow_dash": False,
                     "min_interval_ms": 500,
                     "confirm_frames": 1,
-                    "cooldown_ms": 2000,
+                    "cooldown_ms": 1800,
                     "speech_template": "备战还剩{text}秒",
+                },
+                {
+                    "id": "gold_counter",
+                    "roi": "gold_counter",
+                    "mode": "bright_hud",
+                    "allow_dash": False,
+                    "min_interval_ms": 1000,
+                    "confirm_frames": 2,
+                    "cooldown_ms": 3000,
+                    "speech_template": "当前金币{text}",
                 },
             ],
         },

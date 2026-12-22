@@ -8,16 +8,21 @@ Android 10 及以上，arm64；版本名称 `1.0.0`，内部版本号 `versionCo
 
 ### 1. App 能力商店与动态 `.sfpack` 运行时（Android）
 - 新增免登录、免费、大字单列无障碍**能力商店**（`CapabilityStoreActivity`）：自动置顶本机已安装游戏的对应能力包，支持三级信任标识（官方认证 / 社区测试 / 本地自测）、装前声音/语音/触觉三通道试听、断点/原子校验安装、版本升级与卸载。
-- 新增 **`.sfpack` 实时辅助运行容器**（`PackLiveService` 与 `PackAssistActivity`）：基于单次授权的 `MediaProjection` 读取可见画面，驱动原生通用视觉原语与纯沙盒 Lua 5.4.7 规则层，复用 `CueSettings` 与 `CueDispatcher` / `CuePlayer` 输出方位提示；规则异常连续 3 次自动熔断暂停。
+- 新增 **`.sfpack` 实时辅助运行容器**（`PackLiveService`、`PackHighlightOverlay` 与 `PackAssistActivity`）：基于单次授权的 `MediaProjection` 读取可见画面，完整打通**原生 ROI 状态观察器**、**零外部权重端侧 HUD 数字 OCR + 可选 ncnn CRNN 中文 OCR**、**通用 YOLOX-ncnn 目标检测**与**纯沙盒 Lua 5.4.7 规则层**四条端侧链路，复用 `CueSettings` / `CueDispatcher` / `CuePlayer` 输出方位提示，并在用户授予悬浮窗权限时渲染非触控视觉高亮框（`FLAG_NOT_FOCUSABLE | FLAG_NOT_TOUCHABLE`）；规则异常连续 3 次自动熔断暂停。
 - 支持创作者**本地 `.sfpack` 自测包直装**（强制标记为「本地自测包」并显示醒目提醒），以及免登录匿名**游戏心愿单投票**与**改版/误报反馈**。
 - 原有《王者荣耀》（小地图 YOLOX-ncnn 实时感知）、《开心消消乐》（120 关棋盘引导）、按需模型下载、离线固定语音与可选语音/画面助手全部保留并保持兼容。
 
-### 2. Native C++17 通用视觉原语 + 纯净 Lua 5.4.7 沙盒
+### 2. Native C++17 通用视觉原语 + 端侧 HUD OCR + 纯净 Lua 5.4.7 沙盒
 - 在 `native/` 与 Android NDK 中锁定集成上游 Lua `5.4.7`（SHA-256 校验），编译期物理排除 `io`、`os`、`package`、`debug`、`coroutine`、`linit` 等文件；运行时拒绝二进制字节码、剥离危险全局符号，并实施 **2 MiB 内存上限**、**50,000 指令 / 5 ms 墙钟中断**与连续异常熔断。
-- 新增 `libsfpack_runtime.so` 与 `libpack_runtime_jni.so`（均满足 Android 15+ 16 KB ELF 页对齐），提供 ROI 8×8 零均值亮度 / 4×4 色度 / 64-bit dHash 描述子、8 方位声像计算、多模板状态观察器与 OCR 像素变更节流门控。
+- 新增 `libsfpack_runtime.so` 与 `libpack_runtime_jni.so`（均满足 Android 15+ 16 KB ELF 页对齐），提供：
+  - ROI 8×8 零均值亮度 / 4×4 色度 / 64-bit dHash 描述子与多模板状态观察器（`sf_state_watcher`）；
+  - 零外部权重 C++17 端侧 HUD 数字与符号 OCR（`sf_ocr_read_hud`，支持色度过滤屏蔽彩色金币/图标干扰、拓扑孔洞识别与多字形匹配，单 ROI 约 0.1～0.3 ms）及像素变更节流门控（`sf_ocr_gate`）；
+  - Android JNI 层 `ncnn` CRNN 中文 OCR（按 `.sfpack` 携带模型按需加载）与通用 YOLOX-ncnn 检测桥接（复用 `YoloV5Focus`、`ExactRoiCache` 与 8 方位声像计算）。
 
-### 3. `.sfpack` v1 开放协议、安全门禁与能力商店后端
-- 新增 `python/mapassist/sfpack/` 协议校验、静态 Lua 扫描 + 原生 Lua 5.4.7 沙盒实测压测、4 套声明式起步模板（王者雷达、斗地主回合提示、金铲铲商店提示、英雄联盟手游小地图雷达）、CLI（`sensefield-sfpack` / `scripts/sfpack_cli.py`）与免费 GPU（ModelScope / Colab）YOLOX 训练 `.ipynb` 配方导出。
+### 3. `.sfpack` v1 开放协议、安全门禁、原生回放与能力商店后端
+- 新增 `python/mapassist/sfpack/` 协议校验、静态 Lua 扫描 + 原生 Lua 5.4.7 沙盒实测压测、原生 C++17 截图帧回放工具（`sensefield-sfpack replay`）、免费 GPU（ModelScope / Colab）YOLOX 训练 `.ipynb` 配方导出，以及 4 套起步 `.sfpack`：
+  - **`jcc-shop-ocr`（金铲铲之战 · 16:9 校准起步包）**：已基于公开 16:9 实机截图校准阶段/倒计时/金币/备战商店按钮 ROI 并编译备战状态模板，通过原生 C++17 回放实测（识别阶段、倒计时、金币与备战商店展开并输出亮框，在大厅与海克斯选卡画面零误报）；
+  - **`honor-of-kings-radar` / `doudizhu-turn-ocr` / `lolm-minimap-radar`**：当前为声明式协议样板（尚未内置私有 YOLOX 权重或真机截图状态模板，需结合 Web 工坊截图校准或训练模型后再上架）。
 - 在现有 FastAPI 助手网关中扩展 `/v1/store/` 能力商店接口（SQLite + 文件系统）：支持目录 ETag/304、Range 断点下载、创作者投稿自动门禁 + 沙盒压测、管理员审核与下架、匿名心愿单投票与反馈；提供 `deploy/assistant/nginx.store.location.conf` 增量反代配置，原地更新零破坏。
 
 ### 4. 零代码 Web 训练工坊（`studio/`）
@@ -44,4 +49,5 @@ Android 10 及以上，arm64；版本名称 `1.0.0`，内部版本号 `versionCo
   - 公开仓库安全与隐私扫描（`scripts/check_public_repo.py`）与 `git diff --check` 全部通过。
 - **尚未完成的发布与实机动作（如实记录）**：
   - 本次源码提交与 `v1.0.0` 标签不包含私有签名证书；最终签名 `sensefieldv1.0.0.apk` 需由维护者在具备本机 keystore 的环境运行 `bash scripts/build_android_preview.sh` 生成，并在核对 SHA-256 后上传至 Gitee / GitHub Release 与更新公网 `/apk/latest.json`（在此之前，公网已发布的最新签名包仍为 `0.4.8 / code30`）；
-  - 新模块（能力商店与 `PackLiveService` 实时录屏辅助）尚未在 Android 真机完成对局实测与听感验收；OCR 原语目前提供通用节流门控与接口契约，轻量化中文 OCR 权重按后续能力包按需下发。
+  - 新模块（能力商店与 `PackLiveService` 实时录屏辅助）尚未在 Android 真机完成整局实测与听感验收；
+  - `jcc-shop-ocr` 目前按 16:9 公开截图校准了数字 HUD（阶段/倒计时/金币）与备战商店展开状态，20:9 等异形屏手机需结合实机微调 ROI，商店 5 张中文英雄牌名朗读需在能力包内随附 ncnn CRNN 中文识别模型；其余 3 套起步 `.sfpack`（斗地主/LOLM/王者协议包）仍为声明式样板，尚待实机截图校准或模型训练后再上架公共商店。
