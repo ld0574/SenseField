@@ -77,6 +77,13 @@ target_include_directories(mapassist_jni PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/../../../../../native/include)
 target_link_libraries(mapassist_jni PRIVATE mapassist ncnn log android)
 
+add_library(pack_runtime_jni SHARED pack_runtime_jni.cpp)
+target_compile_features(pack_runtime_jni PRIVATE cxx_std_17)
+target_compile_options(pack_runtime_jni PRIVATE $<$<CONFIG:Debug>:-O2>)
+target_include_directories(pack_runtime_jni PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../../../../native/include)
+target_link_libraries(pack_runtime_jni PRIVATE sfpack_runtime log)
+
 # Pin the upstream SpeexDSP release used for optional assistant echo
 # cancellation and high-quality PCM conversion. The source archive is fetched
 # only by the native Android build and verified before extraction.
