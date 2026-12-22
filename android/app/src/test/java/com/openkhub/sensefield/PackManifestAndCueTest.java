@@ -99,6 +99,7 @@ public final class PackManifestAndCueTest {
                 "PackManifest.java",
                 "GamePackStore.java",
                 "PackRuntimeBridge.java",
+                "PackHighlightOverlay.java",
                 "PackAssistActivity.java",
                 "PackLiveService.java",
                 "CapabilityStoreActivity.java",
@@ -108,5 +109,26 @@ public final class PackManifestAndCueTest {
             assertEquals("ReadOnlyGuard hits in " + name, 0, ReadOnlyGuard.scan(name, lines).size());
             assertEquals("WordingGuard hits in " + name, 0, WordingGuard.check(name, lines).size());
         }
+    }
+
+    @Test public void parsesNativeOcrAndDetectionPayloadsSafely() {
+        PackRuntimeBridge.OcrRead r = PackRuntimeBridge.parseOcrRead("875|3-6");
+        assertEquals(0.875f, r.confidence, 0.001f);
+        assertEquals("3-6", r.text);
+
+        PackRuntimeBridge.OcrGateResult g = PackRuntimeBridge.parseOcrGateSubmit("1|1|920|50");
+        assertTrue(g.changed);
+        assertTrue(g.triggered);
+        assertEquals(0.920f, g.confidence, 0.001f);
+        assertEquals("50", g.text);
+
+        List<PackRuntimeBridge.DetectionResult> dets = PackRuntimeBridge.parseDetectionsJson(
+                "[{\"label\":\"enemy\",\"class_id\":0,\"confidence\":0.88,"
+                        + "\"x\":0.1,\"y\":0.2,\"w\":0.05,\"h\":0.05,"
+                        + "\"sector\":4,\"pan\":-0.7,\"distance\":0.21}]");
+        assertEquals(1, dets.size());
+        assertEquals("enemy", dets.get(0).label);
+        assertEquals(4, dets.get(0).sector);
+        assertEquals(-0.7f, dets.get(0).pan, 0.001f);
     }
 }

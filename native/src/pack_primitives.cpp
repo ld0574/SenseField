@@ -384,7 +384,11 @@ extern "C" int sf_ocr_gate_should_run(
     }
     const int dhash_diff = popcount64(sample.dhash ^ gate->last_sample.dhash);
     const float luma_delta = masked_luma_mae(sample.luma, gate->last_sample.luma, 0u);
-    if (dhash_diff >= gate->config.min_dhash_diff || luma_delta >= gate->config.min_luma_delta) {
+    const bool awaiting_confirm =
+            gate->candidate_streak > 0 &&
+            gate->candidate_streak < gate->config.confirm_frames &&
+            gate->candidate_text != gate->confirmed_text;
+    if (awaiting_confirm || dhash_diff >= gate->config.min_dhash_diff || luma_delta >= gate->config.min_luma_delta) {
         gate->last_sample = sample;
         gate->last_run_ms = now_ms;
         return 1;

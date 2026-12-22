@@ -3,8 +3,10 @@ package com.openkhub.sensefield;
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.media.AudioManager;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.SystemClock;
+import android.provider.Settings;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
@@ -101,6 +103,19 @@ public final class PackAssistActivity extends UiActivity {
             Button selfCheckBtn = UiKit.button(this, "运行沙盒规则自检", UiKit.ButtonStyle.OUTLINED);
             selfCheckBtn.setOnClickListener(v -> runSandboxSelfCheck());
             UiKit.add(content, selfCheckBtn, UiKit.GAP_CONTROL);
+        }
+
+        if (m.permissions.contains("overlay") && !Settings.canDrawOverlays(this)) {
+            Button overlayBtn = UiKit.button(this, "开启悬浮高亮权限（可选）", UiKit.ButtonStyle.OUTLINED);
+            overlayBtn.setOnClickListener(v -> {
+                try {
+                    startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                            Uri.parse("package:" + getPackageName())));
+                } catch (RuntimeException ignored) {
+                    Toast.makeText(this, "请在系统设置中开启悬浮窗权限；不开启仍可使用语音与触觉。", Toast.LENGTH_LONG).show();
+                }
+            });
+            UiKit.add(content, overlayBtn, UiKit.GAP_CONTROL);
         }
 
         Button launchBtn = UiKit.button(this, "打开目标游戏", UiKit.ButtonStyle.OUTLINED);
@@ -205,6 +220,8 @@ public final class PackAssistActivity extends UiActivity {
                         try {
                             String raw = PackRuntimeBridge.nativeLuaStepJson(
                                     handle, 1000L, 1920, 1080,
+                                    new String[0], new int[0], new float[0], new float[0],
+                                    new int[0], new float[0], new float[0],
                                     new String[0], new int[0], new int[0], new String[0], new float[0],
                                     new boolean[0], new boolean[0],
                                     new String[0], new String[0], new float[0], new boolean[0], new boolean[0]);

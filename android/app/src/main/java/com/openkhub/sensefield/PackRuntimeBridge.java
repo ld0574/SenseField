@@ -10,8 +10,9 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * JNI bridge to the unified native pack runtime (Lua 5.4.7 pure sandbox +
- * native ROI state watcher) plus pure-JVM CueIntent -> CueRequest translation.
+ * JNI bridge to the unified native pack runtime (Lua 5.4.7 pure sandbox,
+ * native ROI state watcher, native HUD/CRNN OCR + pixel-change gate, and
+ * generic YOLOX-ncnn detector) plus pure-JVM CueIntent -> CueRequest translation.
  */
 final class PackRuntimeBridge {
     private static volatile boolean nativeLoaded;
@@ -34,6 +35,8 @@ final class PackRuntimeBridge {
 
     static native String nativeLuaStepJson(
             long handle, long timestampMs, int screenW, int screenH,
+            String[] detLabels, int[] detClassIds, float[] detConfs,
+            float[] detBoxesFlat, int[] detSectors, float[] detPans, float[] detDistances,
             String[] stateWatcherIds, int[] stateIds, int[] prevStateIds,
             String[] stateLabels, float[] stateConfidences,
             boolean[] stateChanged, boolean[] stateTriggered,
@@ -52,6 +55,147 @@ final class PackRuntimeBridge {
 
     static native int[] nativeStateWatcherStep(
             long handle, ByteBuffer rgbaBuffer, int width, int height, int rowStride, long nowMs);
+
+    static native long nativeOcrGateCreate(
+            float rx, float ry, float rw, float rh,
+            long minIntervalMs, int minDhashDiff, float minLumaDelta,
+            int confirmFrames, long cooldownMs);
+
+    static native void nativeOcrGateDestroy(long handle);
+
+    static native boolean nativeOcrGateShouldRun(
+            long handle, ByteBuffer rgbaBuffer, int width, int height, int rowStride, long nowMs);
+
+    static native String nativeOcrReadHud(
+            ByteBuffer rgbaBuffer, int width, int height, int rowStride,
+            float rx, float ry, float rw, float rh,
+            int mode, boolean allowDash, boolean allowSymbols, int maxChroma, int minLuma,
+            byte[] customChars, byte[] customPatchesPacked);
+
+    static native String nativeOcrGateSubmitText(
+            long handle, String text, float confidence, long nowMs);
+
+    static native long nativeOcrCrnnCreate(
+            String paramPath, String binPath, String dictPath,
+            int inputHeight, String inputBlob, String outputBlob);
+
+    static native void nativeOcrCrnnDestroy(long handle);
+
+    static native String nativeOcrCrnnRun(
+            long handle, ByteBuffer rgbaBuffer, int width, int height, int rowStride,
+            float rx, float ry, float rw, float rh);
+
+    static native long nativeDetectorCreate(
+            String paramPath, String binPath,
+            float rx, float ry, float rw, float rh,
+            boolean hasDirRoi, float drx, float dry, float drw, float drh,
+            int inputSize, float confidence, float nms,
+            String[] classNames);
+
+    static native void nativeDetectorDestroy(long handle);
+
+    static native String nativeDetectorStepJson(
+            long handle, ByteBuffer rgbaBuffer, int width, int height, int rowStride);
+
+    static final class OcrRead {
+        final float confidence;
+        final String text;
+
+        OcrRead(float confidence, String text) {
+            this.confidence = confidence;
+            this.text = text == null ? "" : text;
+        }
+    }
+
+    static final class OcrGateResult {
+        final boolean changed;
+        final boolean triggered;
+        final float confidence;
+        final String text;
+
+        OcrGateResult(boolean changed, boolean triggered, float confidence, String text) {
+            this.changed = changed;
+            this.triggered = triggered;
+            this.confidence = confidence;
+            this.text = text == null ? "" : text;
+        }
+    }
+
+    static final class DetectionResult {
+        final String label;
+        final int classId;
+        final float confidence;
+        final float x, y, w, h;
+        final int sector;
+        final float pan;
+        final float distance;
+
+        DetectionResult(String label, int classId, float confidence,
+                        float x, float y, float w, float h,
+                        int sector, float pan, float distance) {
+            this.label = label == null ? "" : label;
+            this.classId = classId;
+            this.confidence = confidence;
+            this.x = x;
+            this.y = y;
+            this.w = w;
+            this.h = h;
+            this.sector = sector;
+            this.pan = pan;
+            this.distance = distance;
+        }
+    }
+
+    static OcrRead parseOcrRead(String raw) {
+        if (raw == null || raw.isEmpty()) return new OcrRead(0f, "");
+        int sep = raw.indexOf('|');
+        if (sep < 0) return new OcrRead(0f, "");
+        try {
+            int milli = Integer.parseInt(raw.substring(0, sep));
+            return new OcrRead(Math.max(0f, Math.min(1f, milli / 1000f)), raw.substring(sep + 1));
+        } catch (NumberFormatException ignored) {
+            return new OcrRead(0f, "");
+        }
+    }
+
+    static OcrGateResult parseOcrGateSubmit(String raw) {
+        if (raw == null || raw.isEmpty()) return new OcrGateResult(false, false, 0f, "");
+        String[] parts = raw.split("\\|", 4);
+        if (parts.length < 4) return new OcrGateResult(false, false, 0f, "");
+        try {
+            boolean changed = !"0".equals(parts[0]);
+            boolean triggered = !"0".equals(parts[1]);
+            float conf = Math.max(0f, Math.min(1f, Integer.parseInt(parts[2]) / 1000f));
+            return new OcrGateResult(changed, triggered, conf, parts[3]);
+        } catch (NumberFormatException ignored) {
+            return new OcrGateResult(false, false, 0f, "");
+        }
+    }
+
+    static List<DetectionResult> parseDetectionsJson(String rawJson) {
+        if (rawJson == null || rawJson.isEmpty()) return Collections.emptyList();
+        try {
+            JSONArray arr = new JSONArray(rawJson);
+            List<DetectionResult> out = new ArrayList<>(Math.min(arr.length(), 32));
+            for (int i = 0; i < arr.length() && out.size() < 32; i++) {
+                JSONObject o = arr.getJSONObject(i);
+                out.add(new DetectionResult(
+                        o.optString("label", ""),
+                        o.optInt("class_id", 0),
+                        (float) o.optDouble("confidence", 0.0),
+                        (float) o.optDouble("x", 0.0),
+                        (float) o.optDouble("y", 0.0),
+                        (float) o.optDouble("w", 0.0),
+                        (float) o.optDouble("h", 0.0),
+                        o.optInt("sector", 0),
+                        (float) o.optDouble("pan", 0.0),
+                        (float) o.optDouble("distance", 0.0)));
+            }
+            return out;
+        } catch (JSONException ignored) {
+            return Collections.emptyList();
+        }
+    }
 
     static final class HighlightBox {
         final float x, y, w, h;

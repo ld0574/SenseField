@@ -82,7 +82,7 @@ target_compile_features(pack_runtime_jni PRIVATE cxx_std_17)
 target_compile_options(pack_runtime_jni PRIVATE $<$<CONFIG:Debug>:-O2>)
 target_include_directories(pack_runtime_jni PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/../../../../../native/include)
-target_link_libraries(pack_runtime_jni PRIVATE sfpack_runtime log)
+target_link_libraries(pack_runtime_jni PRIVATE sfpack_runtime ncnn log)
 
 # Pin the upstream SpeexDSP release used for optional assistant echo
 # cancellation and high-quality PCM conversion. The source archive is fetched

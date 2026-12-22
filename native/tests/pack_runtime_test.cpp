@@ -1,4 +1,5 @@
 #include "pack_lua_sandbox.h"
+#include "pack_ocr.h"
 #include "pack_primitives.h"
 
 #include <cassert>
@@ -309,12 +310,53 @@ end
     sf_lua_sandbox_destroy(sb);
 }
 
+void test_hud_ocr_digits_and_chroma_filter() {
+    const int w = 160, h = 64;
+    std::vector<uint8_t> img(static_cast<size_t>(w * h * 4), 0);
+    for (int i = 0; i < w * h; ++i) {
+        img[static_cast<size_t>(i * 4 + 0)] = 20;
+        img[static_cast<size_t>(i * 4 + 1)] = 35;
+        img[static_cast<size_t>(i * 4 + 2)] = 38;
+        img[static_cast<size_t>(i * 4 + 3)] = 255;
+    }
+    auto paint_block = [&](int x0, int y0, int bw, int bh, uint8_t r, uint8_t g, uint8_t b) {
+        for (int y = y0; y < y0 + bh; ++y) {
+            for (int x = x0; x < x0 + bw; ++x) {
+                if (x < 0 || x >= w || y < 0 || y >= h) continue;
+                const size_t o = static_cast<size_t>((y * w + x) * 4);
+                img[o + 0] = r;
+                img[o + 1] = g;
+                img[o + 2] = b;
+            }
+        }
+    };
+    // Paint a vivid golden coin icon on the left (must be rejected by chroma filter).
+    paint_block(12, 18, 22, 22, 240, 195, 45);
+    // Paint crisp white '1' and '8' on the right.
+    paint_block(56, 14, 6, 32, 248, 244, 226);   // '1' stem
+    paint_block(52, 18, 5, 4, 248, 244, 226);    // '1' top flag
+    paint_block(52, 42, 14, 4, 248, 244, 226);   // '1' foot
+    // '8' with 2 clear interior holes
+    paint_block(78, 14, 22, 32, 248, 244, 226);
+    paint_block(83, 19, 12, 8, 20, 35, 38);      // upper hole
+    paint_block(83, 32, 12, 9, 20, 35, 38);      // lower hole
+
+    sf_ocr_read_config cfg{};
+    sf_ocr_default_read_config(&cfg);
+    cfg.allow_dash = 0;
+    sf_ocr_read_result res{};
+    assert(sf_ocr_read_hud(img.data(), w, h, w * 4, &cfg, nullptr, 0, &res) == 1);
+    assert(std::strcmp(res.text, "18") == 0);
+    assert(res.glyph_count == 2 && res.confidence > 0.7f);
+}
+
 }  // namespace
 
 int main() {
     test_sector_math();
     test_state_watcher();
     test_ocr_gate();
+    test_hud_ocr_digits_and_chroma_filter();
     test_lua_sandbox_security_and_rules();
     std::printf("pack_runtime_test passed\n");
     return 0;

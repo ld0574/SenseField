@@ -79,7 +79,7 @@ if(ANDROID)
     target_compile_definitions(lua54_sandbox PRIVATE LUA_USE_C89)
 endif()
 
-add_library(sfpack_runtime SHARED src/pack_primitives.cpp src/pack_lua_sandbox.cpp)
+add_library(sfpack_runtime SHARED src/pack_primitives.cpp src/pack_ocr.cpp src/pack_lua_sandbox.cpp)
 target_include_directories(sfpack_runtime PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_features(sfpack_runtime PRIVATE cxx_std_17)
 target_compile_options(sfpack_runtime PRIVATE -Wall -Wextra -Wpedantic)
