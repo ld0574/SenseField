@@ -19,6 +19,8 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-22C55E.svg" alt="Apache-2.0 License"></a>
+  <a href="https://github.com/ld0574/SenseField/releases/tag/v0.4.8"><img src="https://img.shields.io/badge/release-v0.4.8-236874.svg" alt="Current release v0.4.8"></a>
+  <a href="skills/README.md"><img src="https://img.shields.io/badge/skill-v1.0.0-236874.svg" alt="SenseField Game Buddy Skill v1.0.0"></a>
   <img src="https://img.shields.io/badge/platform-Android%2010%2B-3DDC84.svg" alt="Android 10及以上，arm64">
   <img src="https://img.shields.io/badge/status-active-22C55E.svg" alt="Active development">
 </p>
@@ -31,7 +33,7 @@
 
 ---
 
-**听野（SenseField）** 是面向视野狭窄和低视力玩家的 Android 游戏辅助工具。它把玩家难以持续观察的游戏信息转成声音、语音、触觉和清晰的视觉提示。目前支持《王者荣耀》和《开心消消乐》两款游戏。
+**听野（SenseField）** 是面向视野狭窄和低视力玩家的无障碍游戏辅助项目。核心为 Android 实时辅助应用，把玩家难以持续观察的游戏信息转成声音、语音、触觉和清晰的视觉提示；目前支持《王者荣耀》和《开心消消乐》两款游戏。本仓库同时提供可复用的[听野游戏搭子 Skill](skills/README.md)，供支持 `SKILL.md` 的智能体直接读图辅助判断。
 
 ## 为什么做听野
 
@@ -45,12 +47,13 @@
 
 | 功能 | 当前行为 |
 | --- | --- |
-| 王者荣耀辅助 | 在手机本地识别小地图中可见的敌方信息，筛选、去重后提供附近敌人与方位提醒；核心预警不依赖网络。 |
+| 王者荣耀辅助 | 在手机本地识别小地图中可见的敌方信息，经筛选、多帧跟踪与去重后提供附近敌人与方位提醒；首次按需下载识别资源后，核心预警不依赖网络。支持原节奏、短促节奏、单马达方位节奏及轻／强震感调节。 |
 | 离线提醒与说明 | 高频固定提示内置「游戏解说 · 男声」和「游戏向导 · 女声」，默认男声；固定提示和完整说明无需手机 TTS，可调整语速与音量。 |
-| 开心消消乐辅助 | 自动确认棋盘，以亮框、箭头和方位语音提示交换位置；依据已确认的规则与任务贡献排序，动态提示使用玩家选择的手机语音引擎。 |
-| 大字与学习 | 页面遵循系统字号，分组说明按需展开；完整说明支持按段听、暂停继续和跳过。 |
-| 语音与画面助手 | 在设置中开启后，可读画面、回答游戏问题并解释选择；语音在手机识别，画面问答通过线上服务处理，上传范围单独授权。 |
-| 更新与反馈 | 从固定网站读取版本清单、从 Gitee 下载 APK，校验后交给系统安装器；诊断包和试用记录由玩家或测试负责人导出。 |
+| 开心消消乐辅助 | 自动确认棋盘与任务目标，以亮框、箭头和方位语音提示交换位置；依据已确认的规则与任务贡献排序，已开始的播报说完再刷新。动态提示使用手机中文语音引擎，单次合成异常时先重连原引擎，失败后再尝试其他离线中文引擎；支持截图点读，Android 14 及以上配合可选读屏服务支持游戏内触屏点读。 |
+| 大字与学习 | 页面遵循系统字号，分组说明与上下文帮助按需展开；完整说明支持按段听、暂停继续和跳过，声音与触觉均可单独试听。 |
+| 语音与画面助手 | 默认关闭，在设置中按语音提问、画面理解分项开启与授权；可读画面、回答游戏问题并解释选择。语音在手机本地识别，画面问答通过线上服务处理。 |
+| 听野游戏搭子 Skill | 可导入支持 `SKILL.md` 的智能体；直接读游戏截图并以低视力可读的简短中文与九方位线索辅助判断，重点支持王者和消消乐，附带合成示例和可选的方位口令／大框箭头格式化工具。 |
+| 更新与隐私诊断 | 从固定网站读取版本清单、从 Gitee 下载 APK，核对包名、`versionCode`、大小、SHA-256 与签名后交给系统安装器；诊断记录仅保存本机，画面采集默认关闭，导出包随附 `PRIVACY.txt` 隐私说明。 |
 
 消消乐已测通 120 关。提示以可见画面和已确认规则为依据；不同关卡、设备与游戏版本的表现需结合实际使用确认。
 
@@ -60,14 +63,20 @@
 
 ## 开始使用
 
-1. 安装 APK，选择「王者荣耀」或「开心消消乐」。
-2. 在设置中试听声音，确认音量、语速与提醒偏好。消消乐动态语音需手机提供可用的中文 TTS 引擎；是否联网取决于所选引擎。
-3. 点击「开始辅助」，完成屏幕录制授权后自动打开对应游戏。首次说明可按段听，也可跳过。
-4. 消消乐交换高亮首次需要悬浮显示权限；拒绝后仍可使用语音。结束时停止辅助，按需要导出测试记录与反馈。
+### Android 实时辅助应用
 
-AI 助手需另行开启。连续语音首次使用会下载约 153 MiB 的识别资源，校验后在手机离线运行；不开启助手时无需下载这些资源。画面问答默认连接听野线上服务。
+当前公开测试版为 [0.4.8 / versionCode 30](docs/releases/0.4.8/RELEASE_NOTES.md)（支持 Android 10 及以上的 arm64 手机）。
 
-支持 Skill 的智能体也可使用[听野游戏搭子](skills/README.md)：直接读游戏截图，用简短中文与方位线索辅助判断，重点支持王者和消消乐；手机实时提醒仍由 App 提供。
+1. 安装 `sensefieldv0.4.8.apk`，选择「王者荣耀」或「开心消消乐」。若手机此前装有 `0.4.9 / code26` 历史预发布版，请直接下载 0.4.8 APK 手动覆盖安装，无需卸载。
+2. 在设置中试听声音与触觉，确认音量、语速与提醒偏好。消消乐动态语音需手机提供可用的中文 TTS 引擎；是否联网取决于所选引擎。
+3. 点击「开始辅助」。首次使用某款游戏时，应用先联网按需下载并校验对应游戏识别资源（支持进度、取消与续传，完成后可断网离线复用），再完成屏幕录制授权并自动打开游戏。首次说明可按段听，也可跳过。
+4. 消消乐交换高亮首次需要悬浮显示权限；拒绝后仍可使用语音。结束时停止辅助，按需要导出本地测试记录与反馈。
+
+AI 助手默认关闭，需另行开启并分别确认语音提问与画面理解授权。连续语音首次使用会下载约 153 MiB 的 SenseVoice 识别资源，校验后在手机离线运行；不开启助手时无需下载这些资源。画面问答默认连接听野线上服务。
+
+### 听野游戏搭子 Skill
+
+支持 `SKILL.md` 的智能体可直接导入 `skills/sensefield-game-buddy/` 使用[听野游戏搭子](skills/README.md)：发送游戏截图即可获得面向低视力玩家的简短中文与方位线索，无需连接手机或配置 API Key，也可直接体验随包的[合成示例](skills/sensefield-game-buddy/references/examples.md)。手机端的实时声音、触觉提醒和游戏内悬浮高亮仍由 Android App 提供。
 
 ## 使用边界
 
@@ -75,23 +84,28 @@ AI 助手需另行开启。连续语音首次使用会下载约 153 MiB 的识�
 授权屏幕采集 → 本地识别 → 筛选、排序与去重 → 提醒或高亮 → 玩家自主操作
 ```
 
-- 屏幕采集使用 Android `MediaProjection`，每次由玩家授权；本地预警不上传画面，不读取游戏进程或内存。
-- 助手的语音音频在手机内存中处理，不上传。开启画面理解后，问题文字、当前截图和最多两张近期缩图经 HTTPS 发送到助手网关与视觉模型；低频主动观察需额外开启。
-- 上传画面可能包含聊天或通知；服务端与模型供应商的日志及留存以实际部署和账户条款为准。模型 API 密钥留在服务端。
-- 工具不注入游戏、不模拟触控、不代替玩家操作。原始录像、诊断截图、标注和私有实验材料不纳入公开仓库。
+- 屏幕采集使用 Android `MediaProjection`，每次由玩家授权且单次有效；本地预警不上传画面，不读取游戏进程或内存。
+- 游戏识别模型与模板在首次使用对应游戏时凭服务端短期凭证经 HTTPS 下载到应用私有目录，校验后离线复用，下载过程不上传游戏画面。
+- 助手的语音音频只在手机内存中临时处理，不上传也不保存音频文件。开启画面理解后，问题文字、当前截图和（明确比较近期变化时）最多两张近期缩图经 HTTPS 发送到助手网关与视觉模型；上传画面可能包含聊天或通知，服务端与模型供应商的日志及留存以实际部署和账户条款为准。模型 API 密钥留在服务端。
+- 诊断记录只保存在本机应用私有目录，不自动上传；「保存游戏画面」默认关闭，仅由玩家主动导出，且导出包随附 `PRIVACY.txt` 说明。应用内知情同意现状与可对着代码核验的判据见[应用内知情同意书](validation/protocols/INFORMED_CONSENT.md)（非法律意见）。
+- 工具不注入游戏、不模拟触控、不代替玩家操作；可选读屏服务仅只读界面状态与支持 Android 14 及以上的游戏内触屏点读，未开启不打断主流程。原始录像、诊断截图、标注和私有实验材料不纳入公开仓库。
 
 本项目由参赛团队独立开发，是非官方作品，与腾讯、天美工作室群、《王者荣耀》及《开心消消乐》官方无隶属、合作或认可关系。相关名称、商标和游戏内容归各自权利人所有；试用时请核实游戏条款和赛事规则。
 
 ## 开发与构建
 
-完整配置见[团队协作与本地运行](docs/development/团队协作与本地运行.md)。Android 使用 JDK 17 或 Android Studio 内置 JDK，并准备 Android SDK／NDK；可在 Android Studio 中打开 `android/`。首次原生构建会下载并校验项目锁定的 ncnn 依赖。
+完整配置见[团队协作与本地运行](docs/development/团队协作与本地运行.md)。
+
+### Android 客户端
+
+Android 使用 JDK 17 或 Android Studio 内置 JDK，并准备 Android SDK 36、NDK `28.2.13676358` 与 CMake `3.22.1`；可在 Android Studio 中打开 `android/`。首次原生构建会下载并校验项目锁定的 ncnn 依赖。
 
 ```sh
 cd android
 ./gradlew assembleDebug
 ```
 
-上面生成开发用 Debug 包。游戏模型和识别模板由应用在首次使用相应游戏时下载，校验通过后在本机离线复用，不再放进 APK。开发与部署见[游戏模型按需下载](docs/development/game-models.md)。预合成语音的准备与校验见[离线语音开发说明](docs/development/offline-speech.md)。
+上面生成开发用 Debug 包。游戏模型和识别模板由应用在首次使用相应游戏时下载，校验通过后在本机离线复用，不再放进 APK。开发与服务端分发见[游戏模型按需下载](docs/development/game-models.md)，预合成语音的准备与校验见[离线语音开发说明](docs/development/offline-speech.md)。开发联调使用的独立诊断助手位于 `:diagnostics-helper` 模块，不打入公开 APK，用法见[ADB 联调记录收集](docs/development/android-adb-diagnostics.md)。
 
 正式交付在仓库根目录运行：
 
@@ -99,54 +113,72 @@ cd android
 bash scripts/build_android_preview.sh
 ```
 
-必须同时配置 `SENSEFIELD_KEYSTORE_PATH`、`SENSEFIELD_KEY_ALIAS`、`SENSEFIELD_KEYSTORE_PASSWORD` 和 `SENSEFIELD_KEY_PASSWORD`，沿用已有签名证书。脚本构建并校验正式 Release；缺少签名或完整内置语音时停止，不会回退 Debug，也不会自动上传。
+必须同时配置 `SENSEFIELD_KEYSTORE_PATH`、`SENSEFIELD_KEY_ALIAS`、`SENSEFIELD_KEYSTORE_PASSWORD` 和 `SENSEFIELD_KEY_PASSWORD`，沿用已有签名证书。脚本构建并校验正式 Release（含 `versionCode` 线上版本护栏与完整内置语音核验）；缺少签名或资源时停止，不会回退 Debug，也不会自动上传。
 
-当前 0.4.7 交付文件：
+当前 `0.4.8`（`versionCode 30`）交付目录：
 
 ```text
-output/releases/0.4.7/
-├── sensefieldv0.4.7.apk
+output/releases/0.4.8/
+├── sensefieldv0.4.8.apk
 ├── installation-guide.txt
 ├── latest.json
 ├── SHA256SUMS.txt
+├── cdn/                        # 仅含网站更新清单（apk/latest.json）
 ├── publishing/                 # 发布正文与上传说明
 └── validation/                 # 当前源码回执与历史验证记录
 ```
 
-负责人先上传 Gitee APK 并校验，再更新固定网站清单；同版本修订以 SHA-256 区分。模型分片继续复用，步骤见[Gitee 分发与后续发布](deploy/assistant/CDN发布.md)。
+负责人先上传 Gitee APK 并核对下载字节与 SHA-256，再更新固定网站清单；同版本修订以 SHA-256 区分。语音模型分片继续复用，步骤见[Gitee 分发与后续发布](deploy/assistant/CDN发布.md)；服务端游戏模型包与原地更新步骤见[0.4.8 服务端更新](docs/releases/0.4.8/SERVER_UPDATE.md)。
 
-Python 诊断、回放和评测工具需要 Python 3.10 及以上，录像处理另需 FFmpeg：
+### Python 工具、Skill 与官网
+
+Python 诊断、回放、评测与 Skill 打包需要 Python 3.10 及以上，录像处理另需 FFmpeg：
 
 ```sh
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -e '.[test]'
+PYTHONPATH=python python -m pytest -q
+python3 scripts/check_public_repo.py
 ```
+
+验证与打包听野游戏搭子 Skill（输出至 `output/skills/`）：
+
+```sh
+python3 -m pytest tests/test_sensefield_skill.py -q
+python3 scripts/package_sensefield_skill.py
+```
+
+官网位于 `website/`，基于 Vite + TypeScript + Three.js（需要 Node.js 22.12+），更新推送至 `main` 后由 GitHub Actions 自动部署至 GitHub Pages，本地开发与校验见[官网说明](website/README.md)。
 
 ## 项目与文档入口
 
 | 目录 | 内容 |
 | --- | --- |
-| `android/` | Android 界面、屏幕采集、声音、助手和更新流程 |
+| `android/` | Android 应用主模块（`:app`）与独立联调诊断助手（`:diagnostics-helper`） |
 | `native/` | C++ 小地图识别与事件逻辑 |
-| `python/mapassist/` | 诊断、数据处理、回放、标注与评测 |
-| `training/`、`profiles/` | 模型工具、识别区域与配置 |
-| `deploy/assistant/` | 助手部署与分发脚本、反代模板和说明 |
-| `docs/` | 产品、设计、开发与发布文档 |
-| `validation/` | 测试方法、反馈工具与格式样例 |
+| `python/` | `mapassist/`（诊断、回放、标注、评测与助手网关）与 `match3/`（消消乐诊断审计） |
+| `skills/` | 可复用游戏无障碍 Skill（`sensefield-game-buddy`）、合成示例与打包说明 |
+| `website/` | 听野官网源码、校验脚本与测试 |
+| `training/`、`profiles/` | 模型工具、识别区域与运行配置 |
+| `deploy/assistant/` | 助手服务端部署与分发脚本、Nginx 反代模板和发布说明 |
+| `scripts/`、`tools/` | 构建、发布核验、公开仓扫描、模型／Skill 打包与工程联调工具 |
+| `docs/` | 产品、设计、开发与版本发布文档 |
+| `validation/` | 测试方法、知情同意基线、反馈工具与格式样例 |
 
 [完整文档索引](docs/README.md) · [贡献指南](CONTRIBUTING.md)
 
 | 主题 | 入口 |
 | --- | --- |
 | 产品与设计 | [赛题背景](docs/design/赛题背景.md) · [技术方案](docs/design/技术方案.md) · [视野记忆设计](docs/design/视野记忆.md) |
-| 路演与演示 | [演示指引](docs/demo/录制说明.md) · [系统架构图](assets/sensefield-architecture.png) |
+| 路演、官网与演示 | [演示指引](docs/demo/录制说明.md) · [视频分发记录](docs/demo/video-distribution.md) · [官网开发](website/README.md) · [系统架构图](assets/sensefield-architecture.png) |
+| 游戏搭子 Skill | [Skill 使用与打包](skills/README.md) · [技能定义](skills/sensefield-game-buddy/SKILL.md) · [合成示例](skills/sensefield-game-buddy/references/examples.md) |
 | 消消乐实现 | [规则引擎](docs/development/match3-rules.md) · [元素扩展](docs/development/match3-element-evidence.md) · [自动回归](docs/development/match3-regression.md) |
-| 安装与发布 | [0.4.7 使用说明](docs/releases/0.4.7/RELEASE_NOTES.md) · [发布索引](docs/releases/README.md) · [Gitee 分发步骤](deploy/assistant/CDN发布.md) |
-| 助手与更新 | [助手部署](deploy/assistant/README.md) · [Android 自动更新](docs/development/app-update.md) |
-| 测试与反馈 | [验证方式](validation/STATUS.md) · [测试与反馈工具](validation/README.md) · [离线诊断](validation/protocols/DIAGNOSTIC_REPORT.md) · [玩家试用套件](validation/protocols/PLAYER_TRIAL_KIT.md) |
+| 安装与发布 | [0.4.8 版本说明](docs/releases/0.4.8/RELEASE_NOTES.md) · [安装指引](docs/releases/0.4.8/installation-guide.txt) · [发布索引](docs/releases/README.md) · [Gitee 分发步骤](deploy/assistant/CDN发布.md) |
+| 模型、助手与更新 | [游戏模型按需下载](docs/development/game-models.md) · [助手部署](deploy/assistant/README.md) · [0.4.8 服务端更新](docs/releases/0.4.8/SERVER_UPDATE.md) · [Android 自动更新](docs/development/app-update.md) |
+| 测试、隐私与反馈 | [验证方式](validation/STATUS.md) · [测试与反馈工具](validation/README.md) · [离线诊断](validation/protocols/DIAGNOSTIC_REPORT.md) · [ADB 联调收集](docs/development/android-adb-diagnostics.md) · [应用内知情同意书](validation/protocols/INFORMED_CONSENT.md) · [玩家试用套件](validation/protocols/PLAYER_TRIAL_KIT.md) |
 
-`docs/` 保存产品、使用和开发文档，APK 与交付文件留在 `output/releases/`；内部会话记录和原始测试材料保留本地。
+`docs/` 保存产品、使用和开发文档，构建 APK、私有模型包与 Skill 归档留在 `output/`；内部会话记录和原始测试材料保留本地。
 
 ## 开源许可
 

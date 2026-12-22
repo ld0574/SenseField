@@ -203,6 +203,8 @@ allure-report/
 # Agent 工具内部文件
 .arts/
 .codeartsdoer/
+.codex-artifacts/
+.chart-data-*/
 .merkle-snapshot.json
 
 # 训练数据集与训练过程产物（权重已由上方 *.pt/*.pth 规则排除）
