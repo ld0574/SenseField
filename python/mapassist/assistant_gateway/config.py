@@ -13,6 +13,10 @@ from urllib.parse import urlsplit
 class GatewaySettings:
     game_models_dir: Path | None = None
     game_models_public: bool = False
+    store_dir: Path | None = None
+    store_public: bool = False
+    store_creator_tokens: tuple[str, ...] = field(default_factory=tuple, repr=False)
+    store_admin_tokens: tuple[str, ...] = field(default_factory=tuple, repr=False)
     public_access: bool = False
     public_quota_db: Path | None = None
     public_global_daily: int = 1000
@@ -124,9 +128,23 @@ class GatewaySettings:
         game_models_public = os.environ.get("ASSISTANT_GATEWAY_GAME_MODELS_PUBLIC", "0")
         if game_models_public not in {"0", "1"}:
             raise ValueError("ASSISTANT_GATEWAY_GAME_MODELS_PUBLIC must be 0 or 1")
+        store_dir = os.environ.get("ASSISTANT_GATEWAY_STORE_DIR", "").strip()
+        store_public = os.environ.get("ASSISTANT_GATEWAY_STORE_PUBLIC", "0")
+        if store_public not in {"0", "1"}:
+            raise ValueError("ASSISTANT_GATEWAY_STORE_PUBLIC must be 0 or 1")
+        creator_tokens = tuple(dict.fromkeys(
+            piece.strip() for piece in os.environ.get("ASSISTANT_GATEWAY_STORE_CREATOR_TOKENS", "").split(",") if piece.strip()
+        ))
+        admin_tokens = tuple(dict.fromkeys(
+            piece.strip() for piece in os.environ.get("ASSISTANT_GATEWAY_STORE_ADMIN_TOKENS", "").split(",") if piece.strip()
+        ))
         return cls(
             game_models_dir=Path(game_models_dir).expanduser() if game_models_dir else None,
             game_models_public=game_models_public == "1",
+            store_dir=Path(store_dir).expanduser() if store_dir else None,
+            store_public=store_public == "1",
+            store_creator_tokens=creator_tokens,
+            store_admin_tokens=admin_tokens,
             public_access=public_raw == "1",
             public_quota_db=Path(quota_path).expanduser() if quota_path else None,
             public_global_daily=int(os.environ.get("ASSISTANT_GATEWAY_PUBLIC_GLOBAL_DAILY", "1000")),

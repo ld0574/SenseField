@@ -70,6 +70,9 @@ def serve(args: argparse.Namespace, parser: argparse.ArgumentParser) -> None:
     # CLI/private deployments remain authenticated unless explicitly opted in.
     os.environ.setdefault("ASSISTANT_GATEWAY_PUBLIC_ACCESS", "1")
     os.environ.setdefault("ASSISTANT_GATEWAY_PUBLIC_QUOTA_DB", str(RUNTIME_DIR / "public-quota.sqlite3"))
+    os.environ.setdefault("ASSISTANT_GATEWAY_STORE_DIR", str(RUNTIME_DIR / "sfpack-store"))
+    os.environ.setdefault("ASSISTANT_GATEWAY_STORE_PUBLIC",
+                          os.environ.get("ASSISTANT_GATEWAY_PUBLIC_ACCESS", "0"))
     try:
         prepare_game_models()
     except (OSError, ValueError, TypeError, KeyError, AttributeError):

@@ -187,6 +187,10 @@ def test_default_start_detaches_and_manages_a_single_real_server(tmp_path, isola
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     with opener.open(f"http://127.0.0.1:{port}/health", timeout=2) as response:
         assert json.load(response)["status"] == "vision_only"
+    with opener.open(f"http://127.0.0.1:{port}/v1/store/catalog", timeout=2) as response:
+        catalog = json.load(response)
+        assert catalog["schema_version"] == 1
+        assert isinstance(catalog["packs"], list)
     assert command("status").returncode == 0
     assert str(pid) in command("status").stdout
     assert command(*argv).returncode == 0

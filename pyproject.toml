@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mapassist-replay"
-version = "0.1.0"
-description = "Local replay and event evaluation for a low-vision game assistant"
+version = "1.0.0"
+description = "SenseField 1.0.0 local replay, .sfpack capability platform, and low-vision game assistant gateway"
 requires-python = ">=3.10"
 dependencies = ["Pillow>=10,<13", "numpy>=1.26,<3"]
 
@@ -70,6 +70,7 @@ mapassist-safe-roi-manifest = "mapassist.safe_roi_manifest:main"
 mapassist-assistant-gateway = "mapassist.assistant_gateway.cli:main"
 mapassist-assistant-gateway-download-model = "mapassist.assistant_gateway.download_model:main"
 mapassist-assistant-gateway-smoke = "mapassist.assistant_gateway.smoke:main"
+sensefield-sfpack = "mapassist.sfpack.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["python"]
