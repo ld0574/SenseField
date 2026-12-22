@@ -15,6 +15,7 @@ import android.widget.TextView;
 /** First screen: choose the game adapter to use. */
 public final class GameSelectionActivity extends UiActivity {
     private AppUpdateController updater;
+    private LinearLayout dynamicPacksContainer;
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         UiKit.configureWindow(this);
@@ -35,6 +36,15 @@ public final class GameSelectionActivity extends UiActivity {
             UiKit.gap(page, UiKit.GAP_SECTION);
         }
 
+        dynamicPacksContainer = UiKit.vertical(this);
+        UiKit.add(page, dynamicPacksContainer, 0);
+
+        UiKit.add(page, UiKit.navigationRow(this, "能力商店 · 发现更多游戏",
+                "免费免登录，下载官方认证与社区共建能力包", () -> {
+                    if (updater != null) updater.beforeGame();
+                    startActivity(new android.content.Intent(this, CapabilityStoreActivity.class));
+                }), UiKit.GAP_SECTION);
+
         Object retained = getLastNonConfigurationInstance();
         updater = retained instanceof AppUpdateController
                 ? (AppUpdateController) retained : new AppUpdateController(this);
@@ -47,6 +57,28 @@ public final class GameSelectionActivity extends UiActivity {
     @Override protected void onResume() {
         super.onResume();
         if (updater != null) updater.resume();
+        refreshDynamicPacks();
+    }
+
+    private void refreshDynamicPacks() {
+        if (dynamicPacksContainer == null) return;
+        dynamicPacksContainer.removeAllViews();
+        java.util.List<GamePackStore.InstalledPack> installed = GamePackStore.open(this).listInstalled();
+        for (GamePackStore.InstalledPack pack : installed) {
+            PackManifest m = pack.manifest;
+            UiKit.add(dynamicPacksContainer, UiKit.navigationRow(
+                    this,
+                    m.gameName + "（" + m.trustTier.label + "）",
+                    m.name + " · v" + m.version,
+                    () -> {
+                        if (updater != null) updater.beforeGame();
+                        startActivity(new android.content.Intent(this, PackAssistActivity.class)
+                                .putExtra(PackAssistActivity.EXTRA_PACK_ID, m.packId));
+                    }), UiKit.GAP_CONTROL);
+        }
+        if (!installed.isEmpty()) {
+            UiKit.gap(dynamicPacksContainer, 12);
+        }
     }
 
     @Override protected void onPause() {

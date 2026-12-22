@@ -114,6 +114,9 @@
 -keepclassmembers,allowobfuscation class com.openkhub.sensefield.Match3LiveService {
     static boolean isRunning();
 }
+-keepclassmembers,allowobfuscation class com.openkhub.sensefield.PackLiveService {
+    static boolean isRunning();
+}
 # Fault-photo checks cross the separate Release test APK boundary. Retain only
 # these typed observation/drawing contracts; the rest of Match3 still shrinks.
 -keep,allowoptimization,allowobfuscation class com.openkhub.sensefield.Match3Sampler {

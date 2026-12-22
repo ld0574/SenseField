@@ -36,7 +36,8 @@ def configured_version(build_gradle: Path | None = None) -> tuple[str, int]:
 
 VERSION_NAME, VERSION_CODE = configured_version()
 REQUIRED_LIBRARIES = {"libmapassist.so", "libmapassist_jni.so", "libmatch3_math_jni.so", "libondevice_asr_jni.so",
-                      "libonnxruntime.so", "libpresentation_audio_jni.so", "libsherpa-onnx-c-api.so"}
+                      "libonnxruntime.so", "libpack_runtime_jni.so", "libpresentation_audio_jni.so",
+                      "libsfpack_runtime.so", "libsherpa-onnx-c-api.so"}
 
 
 def tool(name: str):

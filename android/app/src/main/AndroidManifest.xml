@@ -86,6 +86,8 @@
         <activity android:name=".CommunityActivity" android:exported="false" />
         <activity android:name=".ComposePostActivity" android:exported="false"
             android:windowSoftInputMode="adjustResize|stateHidden" />
+        <activity android:name=".CapabilityStoreActivity" android:exported="false" />
+        <activity android:name=".PackAssistActivity" android:exported="false" />
         <service
             android:name=".Match3LiveService"
             android:exported="false"
@@ -123,5 +125,9 @@
             android:name=".CaptureService"
             android:exported="false"
             android:foregroundServiceType="mediaProjection|microphone" />
+        <service
+            android:name=".PackLiveService"
+            android:exported="false"
+            android:foregroundServiceType="mediaProjection" />
     </application>
 </manifest>
