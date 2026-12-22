@@ -1,9 +1,9 @@
 # Android 应用更新
 
-听野使用固定 HTTPS 清单发现版本，通过 Gitee Release 分发 APK。2026-11-04 本轮修订前公网清单为 `0.4.8 / versionCode 29`，本轮修订为 `0.4.8 / versionCode 30`；Gitee 附件核验后再同步新清单。
+听野使用固定 HTTPS 清单发现版本，通过 Gitee Release 分发 APK。当前源码版本为 `1.0.0 / versionCode 31`；在正式签名 `sensefieldv1.0.0.apk` 上传并核验前，公网已发布清单为 `0.4.8 / versionCode 30`。
 
 - 版本清单：`https://888413.xyz/apk/latest.json`
-- 当前 APK：`https://gitee.com/leda/SenseField/releases/download/0.4.8/sensefieldv0.4.8.apk`
+- 1.0.0 目标 APK：`https://gitee.com/leda/SenseField/releases/download/1.0.0/sensefieldv1.0.0.apk`（构建并核对后再替换公网清单）
 - 发布流程：[下载分发与 CDN 发布](../../deploy/assistant/CDN发布.md)
 
 ## 客户端流程
@@ -28,10 +28,10 @@ bash scripts/build_android_preview.sh
 
 ```sh
 python3 scripts/build_app_update_manifest.py \
-  --apk output/releases/0.4.8/sensefieldv0.4.8.apk \
-  --apk-url https://gitee.com/leda/SenseField/releases/download/0.4.8/sensefieldv0.4.8.apk \
-  --output output/releases/0.4.8/latest.json \
-  --notes-file docs/releases/0.4.8/UPDATE_SUMMARY.txt
+  --apk output/releases/1.0.0/sensefieldv1.0.0.apk \
+  --apk-url https://gitee.com/leda/SenseField/releases/download/1.0.0/sensefieldv1.0.0.apk \
+  --output output/releases/1.0.0/latest.json \
+  --notes-file docs/releases/1.0.0/UPDATE_SUMMARY.txt
 ```
 
 工具通过 Android SDK 读取包身份，计算实际大小及 SHA-256。`release_notes` 最多三行、合计 100 字符，完整说明放在版本文档中。上传顺序为 APK、公开下载核对、固定清单，最后刷新缓存。

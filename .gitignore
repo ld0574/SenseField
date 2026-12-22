@@ -87,11 +87,13 @@ docs/**
 !docs/releases/0.4.7/
 !docs/releases/0.4.8/
 !docs/releases/0.4.9/
+!docs/releases/1.0.0/
 !docs/requirements/
 !docs/research/
 !docs/README.md
 !docs/demo/录制说明.md
 !docs/design/SETTINGS_CONTEXTUAL_HELP.md
+!docs/design/下半年平台规划.md
 !docs/design/技术方案.md
 !docs/design/视野记忆.md
 !docs/design/赛题背景.md
@@ -120,6 +122,10 @@ docs/**
 !docs/releases/0.4.9/RELEASE_NOTES.md
 !docs/releases/0.4.9/UPDATE_SUMMARY.txt
 !docs/releases/0.4.9/installation-guide.txt
+!docs/releases/1.0.0/RELEASE_NOTES.md
+!docs/releases/1.0.0/UPDATE_SUMMARY.txt
+!docs/releases/1.0.0/installation-guide.txt
+!docs/releases/1.0.0/SERVER_UPDATE.md
 !docs/releases/GITHUB发布检查清单.md
 !docs/releases/README.md
 !docs/releases/版本命名规范.md
@@ -194,6 +200,7 @@ deploy/assistant/runtime/
 !docs/development/assistant-online-deployment.md
 # ===== feature/sensefield-dev 本地工作区追加规则 =====
 node_modules/
+studio/dist/
 bower_components/
 playwright-report/
 test-results/

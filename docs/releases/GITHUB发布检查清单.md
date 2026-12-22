@@ -1,6 +1,6 @@
 # GitHub 发布检查清单
 
-用于源码公开与版本交付。当前 Latest 公开测试版为 `0.4.8 / versionCode 30`，上一公开版为 `0.4.7 / versionCode 24`；应用支持 Android 10 及以上的 arm64 设备。此前的 0.4.9 / code26 为历史预发布记录。
+用于源码公开与版本交付。当前源码大版本为 `1.0.0 / versionCode 31`，上一公开测试版为 `0.4.8 / versionCode 30`（更早为 `0.4.7 / versionCode 24` 与历史预发布 `0.4.9 / versionCode 26`）；应用支持 Android 10 及以上的 arm64 设备。
 
 ## 源码与素材
 
